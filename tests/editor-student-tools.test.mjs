@@ -6,13 +6,23 @@ import {chromium} from 'playwright';
 const url='http://127.0.0.1:4188',shots='/downloads/cpp-lab-editor-tools-review';let server,browser;
 before(async()=>{await mkdir(shots,{recursive:true});server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4188','--strictPort'],{stdio:'inherit'});for(let i=0;i<80;i++){if(await fetch(url).then(r=>r.ok).catch(()=>false))break;await new Promise(r=>setTimeout(r,125));}browser=await chromium.launch({executablePath:process.env.CHROME_PATH,args:['--no-sandbox']});});
 after(async()=>{await browser?.close();server?.kill();});
-async function editor(page){await page.goto(url);await page.getByLabel('What should we call you?').fill('Demo Learner');await page.getByRole('button',{name:'Enter your lab'}).click();await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Editor',exact:true}).click();return page.getByRole('textbox',{name:'C++ source code'});}
+async function editor(page){await page.addInitScript(()=>localStorage.setItem('cpp-lab:update-automatic','off'));await page.goto(url);await page.getByLabel('What should we call you?').fill('Demo Learner');await page.getByRole('button',{name:'Enter your lab'}).click();await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Editor',exact:true}).click();return page.getByRole('textbox',{name:'C++ source code'});}
 async function replace(page,code,text){await code.click();await code.press('Control+a');await page.keyboard.insertText(text);}
 
-test('offline inline diagnostics explain a real compiler error, including end-of-line text',async t=>{
- const page=await browser.newPage({viewport:{width:1180,height:860}});t.after(()=>page.close());const off=[];await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():(off.push(r.request().url()),r.abort()));const code=await editor(page);
+const channel=t=>t<=0.04045?t/12.92:((t+0.055)/1.055)**2.4;
+function light(css){const rgb=css.match(/[\d.]+/g).slice(0,3).map(x=>channel(Number(x)/255));return rgb[0]*0.2126+rgb[1]*0.7152+rgb[2]*0.0722;}
+function contrast(a,b){const colors=[light(a),light(b)].sort((x,y)=>y-x);return (colors[0]+0.05)/(colors[1]+0.05);}
+for(const theme of ['dark','light'])test(`offline inline ${theme} diagnostics are legible and explain a real error`,async t=>{
+ const page=await browser.newPage({viewport:{width:1120,height:735}});t.after(()=>page.close());const off=[];await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():(off.push(r.request().url()),r.abort()));const code=await editor(page);
+ if(theme==='light'){await page.getByRole('button',{name:'Editor tools',exact:true}).click();await page.getByLabel('Editor theme').selectOption('light');await page.getByRole('button',{name:'Editor tools',exact:true}).click();}
+ await page.locator(`html[data-theme=${theme}]`).waitFor();
  await replace(page,code,'int main() {\n    int score = 2\n    return score;\n}');const marker=page.locator('.cm-lintRange-error').first();await marker.waitFor({timeout:30000});assert.ok((await marker.innerText()).length>0);
- await page.getByRole('button',{name:/code issues? · Review/}).click();await page.getByText(/A semicolon \(;\) is missing on line 2/).first().waitFor();await page.screenshot({path:shots+'/Inline-error.png'});
+ await page.getByRole('button',{name:/code issues? · Review/}).click();const selected=page.locator('.cm-panel-lint [aria-selected=true]').first();await selected.getByText(/A semicolon \(;\) is missing on line 2/).first().waitFor();
+ const palette=await selected.evaluate(el=>{const s=getComputedStyle(el);const frame=getComputedStyle(el.closest('.cm-panel-lint'));const line=getComputedStyle(document.querySelector('.cm-lintRange-error'));return {ink:s.color,paper:s.backgroundColor,border:s.borderLeftColor,frame:frame.backgroundColor,squiggle:line.textDecorationColor};});
+ for(const name of ['paper','frame']){const [r,g,b]=palette[name].match(/[\d.]+/g).slice(0,3).map(Number);assert.ok(r>=b&&g>=b,`${theme} panel should be neutral: ${palette[name]}`);}
+ assert.ok(contrast(palette.ink,palette.paper)>=4.5,JSON.stringify(palette));assert.ok(contrast(palette.border,palette.paper)>=3,JSON.stringify(palette));
+ console.log(`${theme}: text contrast ${contrast(palette.ink,palette.paper).toFixed(2)}:1; error accent ${contrast(palette.border,palette.paper).toFixed(2)}:1`);
+ await page.screenshot({path:shots+`/Inline-error-${theme}.png`});
  await page.getByText('Compiler details',{exact:true}).first().click();await page.getByText(/expected ';'/).first().waitFor();assert.deepEqual(off,[]);
 });
 

@@ -120,7 +120,13 @@ a:focus-visible,button:focus-visible,select:focus-visible,.lab-filter-panel summ
 .cpp-diagnostic-message details{margin-top:4px}.cpp-diagnostic-message summary{cursor:pointer;text-decoration:underline}.cpp-diagnostic-message code{white-space:normal;overflow-wrap:anywhere}
 .editor-issue-bar{display:flex;padding:0 5px}.editor-issue-bar button{font-size:11px;text-decoration:underline}.editor-surface .cm-lintRange-error{text-decoration:underline wavy #e55263;text-underline-offset:2px}
 @media(max-width:359px){.editor-open-files .editor-phone-format{display:inline-flex}.editor-open-files button{min-height:44px}}
-.editor-surface .cm-panel.cm-panel-lint{background:var(--bg);color:var(--text)}
-.editor-surface .cm-panel.cm-panel-lint ul [aria-selected=true]{background:var(--surface);color:var(--text)}
-.editor-surface .cm-panel.cm-panel-lint ul:focus [aria-selected=true]{background:var(--surface);color:var(--text);outline:1px solid var(--accent-text);outline-offset:-1px}
-.editor-surface .cm-panel.cm-panel-lint [name=close]{font-size:16px;padding:0 5px}
+/* Keep compiler messages in the workspace palette, including keyboard focus and hover. */
+.workspace{--editor-error-mark:#f57982;--editor-warning-mark:#efbd7e}
+:root[data-theme=light] .workspace{--editor-error-mark:#ad293f;--editor-warning-mark:#865319}
+.workspace .editor-surface .cm-panel.cm-panel-lint,.workspace .editor-surface .cm-tooltip.cm-tooltip-lint{background:var(--bg);color:var(--text);border-color:var(--work-line)}
+.workspace .editor-surface .cm-panel.cm-panel-lint ul [aria-selected=true],.workspace .editor-surface .cm-panel.cm-panel-lint ul:focus [aria-selected=true]{background:var(--surface);color:var(--text)}
+.workspace .editor-surface .cm-panel.cm-panel-lint ul:focus [aria-selected=true]{outline:1px solid var(--work-line);outline-offset:-1px}
+.workspace .editor-surface .cm-diagnostic-error{border-left-color:var(--editor-error-mark)}
+.workspace .editor-surface .cm-diagnostic-warning{border-left-color:var(--editor-warning-mark)}
+.workspace .editor-surface .cm-lintRange-error{text-decoration-color:var(--editor-error-mark)}
+.editor-surface .cm-panel.cm-panel-lint [name=close]{font-size:16px;color:var(--text);padding:0 5px}
