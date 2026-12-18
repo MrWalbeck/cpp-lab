@@ -111,3 +111,16 @@ a:focus-visible,button:focus-visible,select:focus-visible,.lab-filter-panel summ
 
 .native-console-status{padding:0 14px;margin:0;color:var(--muted);font-size:11px}.native-console-status:empty{display:none}.workspace.native-console-run:not(.focus-mode,.keyboard-mode) .editor-layout{grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){:root[data-desktop-shell] .workspace.native-console-run:not(.focus-mode,.keyboard-mode) .editor-layout{grid-template-columns:clamp(172px,16vw,214px) minmax(0,1fr)}}
+
+.editor-open-files{display:flex;min-width:0;align-items:center;gap:3px;padding:1px 4px 0;border-bottom:1px solid var(--work-line)}
+.editor-open-file-scroll{min-width:0;flex:1;display:flex;align-items:stretch;overflow:auto hidden;overscroll-behavior-x:contain;scrollbar-width:thin}
+.editor-open-file{flex:none;display:inline-flex;align-items:center;gap:6px;max-width:220px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-height:37px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);padding:0 9px;font:inherit;font-size:12px;cursor:pointer}
+.editor-open-file svg{flex:none}.editor-open-file[aria-current]{color:var(--text);border-bottom-color:var(--accent-text);background:var(--work-well,var(--surface))}.editor-open-file:focus-visible{outline-offset:-2px}
+.editor-open-files .editor-add-file{flex:none}.editor-open-files .editor-phone-format{display:none}
+.cpp-diagnostic-message details{margin-top:4px}.cpp-diagnostic-message summary{cursor:pointer;text-decoration:underline}.cpp-diagnostic-message code{white-space:normal;overflow-wrap:anywhere}
+.editor-issue-bar{display:flex;padding:0 5px}.editor-issue-bar button{font-size:11px;text-decoration:underline}.editor-surface .cm-lintRange-error{text-decoration:underline wavy #e55263;text-underline-offset:2px}
+@media(max-width:359px){.editor-open-files .editor-phone-format{display:inline-flex}.editor-open-files button{min-height:44px}}
+.editor-surface .cm-panel.cm-panel-lint{background:var(--bg);color:var(--text)}
+.editor-surface .cm-panel.cm-panel-lint ul [aria-selected=true]{background:var(--surface);color:var(--text)}
+.editor-surface .cm-panel.cm-panel-lint ul:focus [aria-selected=true]{background:var(--surface);color:var(--text);outline:1px solid var(--accent-text);outline-offset:-1px}
+.editor-surface .cm-panel.cm-panel-lint [name=close]{font-size:16px;padding:0 5px}

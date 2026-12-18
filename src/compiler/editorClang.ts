@@ -1,5 +1,6 @@
 import {EditorView} from '@codemirror/view';
 import {type CompletionContext, type CompletionResult} from '@codemirror/autocomplete';
+import {parseCppDiagnostics} from './explainDiagnostics';
 import type {Diagnostic} from '@codemirror/lint';
 import type {Standard} from './protocol';
 import type {createRunner} from './runner';
@@ -9,16 +10,17 @@ export async function diagnostics(view:EditorView,runner:ReturnType<typeof creat
   const snapshot=view.state.doc;
   const reply=await runner.inspect(snapshot.toString(),standard);
   if(view.state.doc!==snapshot||reply?.kind!=='analysis')return [];
-  const out:Diagnostic[]=[];
-  for(const line of reply.diagnostics.split('\n')){
-    const match=/^main\.cpp:(\d+):(\d+): (fatal error|error|warning): (.+)$/.exec(line);
-    if(!match||Number(match[1])<1||Number(match[1])>snapshot.lines)continue;
-    const row=snapshot.line(Number(match[1]));const start=dec.decode(enc.encode(row.text).subarray(0,Number(match[2])-1)).length;
-    const from=Math.max(row.from,Math.min(row.to,row.from+start));
-    const width=/^[\w]+/.exec(row.text.slice(start))?.[0].length??1;
-    out.push({from,to:Math.min(snapshot.length,row.to,from+width),severity:match[3]==='warning'?'warning':'error',message:match[4],source:'Clang'});
-  }
-  return out;
+  return parseCppDiagnostics(reply.diagnostics).flatMap(({line,col,severity,raw,message}):Diagnostic[]=>{
+    if(line>snapshot.lines)return [];
+    const row=snapshot.line(line);const offset=dec.decode(enc.encode(row.text).subarray(0,col-1)).length;
+    const start=Math.min(row.text.length,offset);
+    // Clang can report a missing token just past the final character. Underline the previous code point.
+    const at=start===row.text.length&&start>0?start-([...row.text].at(-1)?.length??1):start;
+    const mark=[...row.text.slice(at)][0]?.length??0;
+    const width=/^\w+/.exec(row.text.slice(at))?.[0].length??mark;
+    return [{from:row.from+at,to:row.from+at+width,severity,message,source:'Clang',
+      renderMessage(){const root=document.createElement('span');root.className='cpp-diagnostic-message';root.append(message);if(message!==raw){const detail=document.createElement('details');const heading=document.createElement('summary');heading.textContent='Compiler details';const text=document.createElement('code');text.textContent=raw;detail.append(heading,text);root.append(detail);}return root;}}];
+  });
 }
 export async function clangMemberCompletions(ctx:CompletionContext,runner:ReturnType<typeof createRunner>,standard:Standard):Promise<CompletionResult|null>{
   const token=ctx.matchBefore(/[A-Za-z_][\w]*$/);
