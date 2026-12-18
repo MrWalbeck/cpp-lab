@@ -34,3 +34,25 @@ test('phone tabs keep independent drafts and expose format, paired punctuation, 
  await replace(page,code,'int main() { return 7; }');await files.getByRole('button',{name:'main.cpp',exact:true}).click();assert.match(await code.innerText(),/int score = 2;/);
  await files.getByRole('button',{name:'untitled.cpp'}).click();assert.match(await code.innerText(),/return 7/);await page.getByRole('button',{name:'Editor tools',exact:true}).click();await page.getByLabel('Editor text size').selectOption('16');await page.getByLabel('Editor theme').selectOption('light');await page.locator('html[data-theme=light]').waitFor();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await page.screenshot({path:shots+'/Editor-tabs-phone.png'});await page.reload();assert.equal(await files.getByRole('button',{name:'untitled.cpp'}).getAttribute('aria-current'),'true');assert.match(await code.innerText(),/return 7/);
 });
+
+test('one C++ run lists three independent errors and each action jumps to its own location',async t=>{
+ const page=await browser.newPage({viewport:{width:1120,height:855},hasTouch:true});t.after(()=>page.close());const code=await editor(page);
+ const source=['#include <iostream>','using namespace std;','','int addBonus(int marks) {','    return marks + bonus;','}','','int main() {',"    cout << score << '\\n';",'    return 0','}'].join('\n');
+ const expected=[{line:5,col:20,message:/doesn't know 'bonus'.*line 5/i},{line:9,col:13,message:/doesn't know 'score'.*line 9/i},{line:10,col:13,message:/semicolon.*line 10/i}];
+ await replace(page,code,source);await page.getByRole('button',{name:'3 code issues · Review',exact:true}).waitFor({timeout:20000}).catch(async e=>{throw Error(`${e.message}\n${await page.locator('main').innerText()}`);});
+ for(const entry of expected){
+  await page.getByRole('button',{name:'3 code issues · Review',exact:true}).click();
+  const row=page.locator('.cm-panel-lint .cm-diagnostic-error').filter({hasText:entry.message});await row.getByRole('button',{name:'Go to error',exact:true}).click();
+  await page.getByText(`Ln ${entry.line}, Col ${entry.col}`,{exact:true}).waitFor();assert.equal(await code.evaluate(e=>e===document.activeElement),true);
+ }
+ const open=page.getByRole('button',{name:'Run',exact:true}),sheet=page.getByRole('dialog',{name:'Compilation failed'});
+ await open.tap();await sheet.waitFor({timeout:25000});assert.equal(await sheet.getByRole('button',{name:'Go to error',exact:true}).count(),3);
+ for(const entry of expected)await sheet.locator('.diagnostic-jump-row').filter({hasText:entry.message}).waitFor();
+ await page.screenshot({path:shots+'/Three-errors-run-sheet.png'});
+ for(const [i,entry] of expected.entries()){
+  if(i){await page.getByRole('button',{name:'View compile errors',exact:true}).tap();await sheet.waitFor();}
+  const row=sheet.locator('.diagnostic-jump-row').filter({hasText:entry.message});await row.getByRole('button',{name:'Go to error',exact:true}).tap();
+  await sheet.waitFor({state:'hidden'});await page.getByText(`Ln ${entry.line}, Col ${entry.col}`,{exact:true}).waitFor();assert.equal(await code.evaluate(e=>e===document.activeElement),true);
+ }
+ await page.screenshot({path:shots+'/Three-errors-jump-line-10.png'});
+});
