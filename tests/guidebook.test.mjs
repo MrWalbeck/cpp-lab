@@ -23,7 +23,7 @@ test('phone guidebook works offline, finds syntax, runs editor copy with input a
  const page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));
  try{
   await start(page);await page.getByRole('navigation').getByRole('link',{name:'Editor'}).click();await editor(page).waitFor();await editor(page).press('Control+End');await page.keyboard.insertText('\n// Keep this draft');await editor(page).getByText('// Keep this draft',{exact:true}).waitFor();
-  await page.getByRole('navigation').getByRole('link',{name:'Learn'}).click();await page.getByRole('link',{name:/^Guidebook/}).click();await page.getByRole('heading',{name:'Guidebook',exact:true}).waitFor();await page.getByText('27 entries',{exact:true}).waitFor();await shot(page,'Cpp-Lab-Guidebook-Phone');
+  await page.getByRole('navigation').getByRole('link',{name:'Learn'}).click();await page.getByRole('link',{name:/^Guidebook/}).click();await page.getByRole('heading',{name:'Guidebook',exact:true}).waitFor();await page.getByText('26 entries',{exact:true}).waitFor();await shot(page,'Cpp-Lab-Guidebook-Phone');
   await page.getByRole('searchbox',{name:'Search syntax'}).fill('whole line');await page.getByText('1 entry',{exact:true}).waitFor();
   await page.getByRole('link',{name:/Read a whole line/}).click();await page.getByRole('heading',{name:'Read a whole line'}).waitFor();
   await page.getByRole('link',{name:'Back to guidebook'}).click();await page.getByRole('searchbox',{name:'Search syntax'}).waitFor();assert.equal(await page.getByRole('searchbox',{name:'Search syntax'}).inputValue(),'whole line');
@@ -49,7 +49,7 @@ test('narrow light-theme guidebook filters, links from reference and global sear
   await start(page);await page.goto(origin+'/#/settings');await page.getByLabel('Theme',{exact:true}).selectOption('light');await page.getByLabel('Reading text size').selectOption('extra-large');
   await page.goto(origin+'/#/reference');await page.getByRole('link',{name:'Open the syntax guidebook'}).click();await page.getByRole('heading',{name:'Guidebook',exact:true}).waitFor();
   await page.getByLabel('Topic',{exact:true}).selectOption('Common errors');await page.getByText('5 entries',{exact:true}).waitFor();
-  await page.getByRole('searchbox',{name:'Search syntax'}).fill('word-not-found');await page.getByText(/No matching syntax/).waitFor();await page.getByRole('button',{name:'Clear filters'}).click();await page.getByText('27 entries',{exact:true}).waitFor();
+  await page.getByRole('searchbox',{name:'Search syntax'}).fill('word-not-found');await page.getByText(/No matching syntax/).waitFor();await page.getByRole('button',{name:'Clear filters'}).click();await page.getByText('26 entries',{exact:true}).waitFor();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await page.goto(origin+'/#/search');await page.getByRole('textbox',{name:'Search the lab'}).fill('missing semicolon');await page.getByRole('link',{name:/Fix a missing semicolon Guidebook/}).click();await page.getByRole('heading',{name:'Working example'}).waitFor();
   assert.match(await page.getByLabel('Example source code').innerText(),/int number = 4;/);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await shot(page,'Cpp-Lab-Guidebook-Common-Error-Light');
