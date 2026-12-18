@@ -3,16 +3,16 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/MrWalbeck/cpp-lab/releases/tag/v0.1.6"><img src="docs/showcase/badge-latest.svg" alt="Latest release: v0.1.6"></a>
-  <a href="https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.6/cpp-lab-android.apk"><img src="docs/showcase/badge-android.svg" alt="Android 7.0 or later"></a>
-  <a href="https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.6/cpp-lab-windows-x64-setup.exe"><img src="docs/showcase/badge-windows.svg" alt="Windows x64"></a>
+  <a href="https://github.com/MrWalbeck/cpp-lab/releases/tag/v0.1.7"><img src="docs/showcase/badge-latest.svg" alt="Latest release: v0.1.7"></a>
+  <a href="https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.7/cpp-lab-android.apk"><img src="docs/showcase/badge-android.svg" alt="Android 7.0 or later"></a>
+  <a href="https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.7/cpp-lab-windows-x64-setup.exe"><img src="docs/showcase/badge-windows.svg" alt="Windows x64"></a>
 </p>
 
 # Cpp Lab
 
 **An offline C++ workspace for learning a concept, writing a program, and seeing it run.** Built for Android and Windows x64. Free, ad-free, and no account required.
 
-**[Get v0.1.6](https://github.com/MrWalbeck/cpp-lab/releases/tag/v0.1.6)** · [Install](#install) · [Watch the demo](#see-it-run) · [Tested and untested](#testing-and-limits)
+**[Get v0.1.7](https://github.com/MrWalbeck/cpp-lab/releases/tag/v0.1.7)** · [Install](#install) · [Watch the demo](#see-it-run) · [Tested and untested](#testing-and-limits)
 
 ## Learn, practice, and run
 
@@ -28,10 +28,10 @@
 
 C++17 is selected by default. You can also choose C++20 or C++23. Your programs, progress, notes, and bookmarks stay on your device. Export a private backup if you want to keep them before an update or reinstall.
 
-**New in v0.1.6:** Open **Practice → Class diagrams** to view classes, structs, and enums on one offline UML canvas. See fields, methods, visibility, multiple inheritance and member-type links. Zoom, find a type, or build a C++ skeleton. [How it works](docs/DIAGRAMS.md).
+**New in v0.1.7:** Open **Practice → Class diagrams → Project files** to map a C++ source folder offline. Read headers and source files together, follow cross-file relationships, and see each type's file and line. There is no fixed type count. Large maps can be filtered by file. [How it works](docs/DIAGRAMS.md).
 
 <p align="center">
-  <img src="docs/showcase/class-diagram-v016.png" alt="Cpp Lab UML canvas with Person and Mentor as the two base classes of Student and a Course field link" width="1000">
+  <img src="docs/showcase/project-diagram-v017.png" alt="Cpp Lab v0.1.7 class diagram showing a C++ project with 64 types and relationships between headers" width="1000">
 </p>
 
 ## See it run
@@ -53,46 +53,48 @@ Captured from the v0.1.4 Windows Setup running under Wine.
 
 ## Install
 
-Both installers are under **Assets** in the [same v0.1.6 release](https://github.com/MrWalbeck/cpp-lab/releases/tag/v0.1.6). Use the APK or EXE, not GitHub's automatically generated source ZIP or TAR.
+Both installers are under **Assets** in the [same v0.1.7 release](https://github.com/MrWalbeck/cpp-lab/releases/tag/v0.1.7). Use the APK or EXE, not GitHub's automatically generated source ZIP or TAR.
 
 ### Android 7.0 or later
 
-1. [Download the APK](https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.6/cpp-lab-android.apk) on your Android device.
+1. [Download the APK](https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.7/cpp-lab-android.apk) on your Android device.
 2. Open it. If Android asks, allow installs from your browser or file manager. You can turn that permission back off after installation.
 3. Open Cpp Lab. Before updating, you can back up your work under **Profile → Backup and restore → Export backup**.
 
-This APK is debug-signed and is not a Play Store build. It uses the same Android signing certificate as v0.1.5.
+This APK is debug-signed and is not a Play Store build. It uses the same Android signing certificate as v0.1.6.
 
 ### Windows x64
 
-1. [Download the Setup EXE](https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.6/cpp-lab-windows-x64-setup.exe) on your PC.
+1. [Download the Setup EXE](https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.7/cpp-lab-windows-x64-setup.exe) on your PC.
 2. Run Setup if you trust the download. It is unsigned, so Windows may warn about the publisher. Don't disable SmartScreen to install it.
 3. Open **Cpp Lab** from the Start menu. Choose **In-app terminal** if asked where to run programs, or select it in Settings.
 
 ## Updating
 
-If you are using v0.1.4 or earlier, install v0.1.6 manually. If you already have v0.1.5, open **Profile → Updates → Check for updates** to get v0.1.6. Automatic checks run when you open the app, at most once every 12 hours, and can be turned off. Cpp Lab never downloads or installs updates on its own. No checks run when the app is closed.
+If you are using v0.1.4 or earlier, install v0.1.7 manually. If you already have v0.1.5 or v0.1.6, open **Profile → Updates → Check for updates** to get v0.1.7. Automatic checks run when you open the app, at most once every 12 hours, and can be turned off. Cpp Lab never downloads or installs updates on its own. No checks run when the app is closed.
 
 A newer signed release shows its notes and a download button. After verification, Android opens its installer for you to review. On Windows, open the verified Setup when you are ready. Lessons, labs, the editor and compiler still work offline if a check fails. The signed manifest under **Assets** is update metadata, not an installer.
 
 ## Testing and limits
 
-- **Android:** The v0.1.6 APK passed package checks and the diagram was tested in phone-size Chromium. This release has not been installed on a physical Android phone in testing. Older Android WebViews may ask for input before the run instead of prompting while it runs.
-- **Windows:** The v0.1.6 Setup archive was checked and the diagram was tested in desktop Chromium. This release has not been installed on a physical Windows device in testing. A v0.1.5 QA build was tested under Wine. An earlier Wine check found that launching the Windows console from the app could crash the window. Choose **In-app terminal**. The native-console handoff, updater Setup handoff, SmartScreen, and CPU-limit timing are unverified on real Windows 10/11.
+- **Android:** The v0.1.7 APK passed package checks and the project diagram was tested in phone-size Chromium. The Android folder picker and actual installation were not tested on a physical phone. Older Android WebViews may ask for input before the run instead of prompting while it runs.
+- **Windows:** The v0.1.7 Setup archive was checked and the project diagram was tested in desktop Chromium. This release has not been installed on a physical Windows device in testing. A v0.1.5 QA build was tested under Wine. An earlier Wine check found that launching the Windows console from the app could crash the window. Choose **In-app terminal**. The native-console handoff, updater Setup handoff, SmartScreen, and CPU-limit timing are unverified on real Windows 10/11.
 - **Compiler:** Support for individual C++20/23 library features may vary.
 
 ## Checksums
 
-| v0.1.6 asset | Bytes | SHA-256 |
+| v0.1.7 asset | Bytes | SHA-256 |
 | --- | ---: | --- |
-| [Android APK](https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.6/cpp-lab-android.apk) | 77,109,333 | `5fde8be963bbfcca2d9e3699a27895fb2949e2e45ee14f29b5b1821483763170` |
-| [Windows x64 Setup](https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.6/cpp-lab-windows-x64-setup.exe) | 303,245,404 | `7a0940210415769546072b049aa210e327c3c3528ce9993e78d408c688c9a825` |
+| [Android APK](https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.7/cpp-lab-android.apk) | 77,113,765 | `6ab0e416c8b29668cdd3c148ee6de6616a2c58fd91f603a94a32ce766afcc3bd` |
+| [Windows x64 Setup](https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.7/cpp-lab-windows-x64-setup.exe) | 303,249,680 | `f49f075673e667ce00aac9fc86256187e074a5afd505fd1b65cadb71f2721e5e` |
 
 <details>
 <summary>Checksums for earlier releases</summary>
 
 | Release or asset | Bytes | SHA-256 |
 | --- | ---: | --- |
+| [v0.1.6 Android APK](https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.6/cpp-lab-android.apk) | 77,109,333 | `5fde8be963bbfcca2d9e3699a27895fb2949e2e45ee14f29b5b1821483763170` |
+| [v0.1.6 Windows Setup](https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.6/cpp-lab-windows-x64-setup.exe) | 303,245,404 | `7a0940210415769546072b049aa210e327c3c3528ce9993e78d408c688c9a825` |
 | [v0.1.5 Android APK](https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.5/cpp-lab-android.apk) | 77,243,266 | `7f6f917c129af730fb8405d0160270e8623407df9c171cbc46d261f1e17f2985` |
 | [v0.1.5 Windows Setup](https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.5/cpp-lab-windows-x64-setup.exe) | 303,264,018 | `3826ebda5dfd8703db1764b72e813ed0f6a42bb3d4d103f8841e73788f14da97` |
 | [v0.1.4 Android APK](https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.4/Cpp-Lab-0.1.4-Android.apk) | 77,129,304 | `c9e2a19ce433a050049e07f64a9b74c2cbaeb893fa4818068627e19b79047d9c` |
@@ -113,7 +115,7 @@ Use Node.js 22, npm and Python 3. `npm ci` installs the dependencies. `npm run d
 - `desktop/` contains the Electron window, Windows Setup and native console source. See [compiler and packaging notes](docs/COMPILER.md).
 - `scripts/` and `tests/` contain build and test workflows. See [Contributing](CONTRIBUTING.md) and [release updates](docs/UPDATES.md).
 
-The [v0.1.6 tag](https://github.com/MrWalbeck/cpp-lab/releases/tag/v0.1.6) points to the source used to build its installers. Tags through v0.1.5 preserve their original release history and do not contain the full public source tree. Official packages use release credentials that are not part of the repository. Local builds do not enable the official updater unless configured with a trusted public key.
+The [v0.1.7 tag](https://github.com/MrWalbeck/cpp-lab/releases/tag/v0.1.7) points to the source used to build its installers. Tags through v0.1.5 preserve their original release history and do not contain the full public source tree. Official packages use release credentials that are not part of the repository. Local builds do not enable the official updater unless configured with a trusted public key.
 
 ## Credits
 
