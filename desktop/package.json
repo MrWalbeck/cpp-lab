@@ -1,7 +1,7 @@
 {
   "name": "cpp-lab-desktop",
   "productName": "Cpp Lab",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "private": true,
   "main": "main.cjs",
   "author": "Syed Rameez Haider Rizvi"
