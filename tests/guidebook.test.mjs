@@ -14,7 +14,7 @@ before(async()=>{
 after(async()=>{await browser?.close();server?.kill();});
 const editor=page=>page.getByRole('textbox',{name:'C++ source code'});
 const shot=async(page,name)=>{if(process.env.SCREENSHOT_DIR){await mkdir(process.env.SCREENSHOT_DIR,{recursive:true});await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:`${process.env.SCREENSHOT_DIR}/${name}.png`});}};
-const start=async page=>{await page.goto(origin);await page.getByLabel('What should we call you?').fill('Course QA');await page.getByRole('button',{name:'Enter your lab'}).click();await page.getByRole('heading',{name:'Your lab'}).waitFor();};
+const start=async page=>{await page.addInitScript(()=>localStorage.setItem('cpp-lab:update-automatic','off'));await page.goto(origin);await page.getByLabel('What should we call you?').fill('Course QA');await page.getByRole('button',{name:'Enter your lab'}).click();await page.getByRole('heading',{name:'Your lab'}).waitFor();};
 const states=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('cpp-lab:v1')));
 
 test('phone guidebook works offline, finds syntax, runs editor copy with input and preserves the original and modified example',async()=>{
