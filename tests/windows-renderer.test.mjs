@@ -17,6 +17,7 @@ const run=page=>page.getByRole('button',{name:'Run',exact:true});
 const edit=async page=>{await page.goto(origin+'/#/editor');await editor(page).waitFor();};
 const fake=async (page,config)=>{
  await page.addInitScript(config=>{
+  localStorage.setItem('cpp-lab:update-automatic','off');
   let enabled=config.initial==='enabled',chosen=config.initial!=='unset',mode=config.mode,active;
   const listeners=new Set();const calls=[];
   const flags=()=>({available:true,enabled,chosen});
@@ -43,6 +44,7 @@ const calls=page=>page.evaluate(()=>window.winPreviewQA.calls);
 const completeIsolated=async page=>{
  const input=page.getByRole('textbox',{name:'Program input'});await input.waitFor({timeout:20000});await input.fill('5');if(await input.evaluate(e=>e.tagName==='TEXTAREA'))await page.getByRole('button',{name:'Run with this input'}).click();else await input.press('Enter');
  await page.getByText('Sum = 15',{exact:true}).waitFor({timeout:18000});
+ await page.getByText('Run complete',{exact:true}).waitFor({timeout:12000});
 };
 
 test('renderer chooses the native console after consent, can finish and Stop, and honors the in-app setting',async()=>{
@@ -51,12 +53,12 @@ test('renderer chooses the native console after consent, can finish and Stop, an
   await fake(page,{initial:'unset',firstDecision:'yes',mode:'normal'});
   await page.goto(origin+'/#/settings');const choice=page.getByLabel('Run programs in');await choice.waitFor();assert.equal(await choice.inputValue(),'ask');
   await edit(page);await page.getByLabel('C++ standard').selectOption('c++23');await run(page).click();
-  await page.getByText(/Input and output are in the separate Windows console/).waitFor();
+  await page.getByText('Running in Windows console…',{exact:true}).waitFor();assert.equal(await page.locator('.program-terminal').count(),0);
   const record=(await calls(page)).find(c=>c[0]==='run');assert.match(record[2],/int main\(/);assert.equal(record[3],'');assert.equal(record[4],'c++23');assert.equal(await page.getByRole('textbox',{name:'Program input'}).count(),0);
   if(process.env.SCREENSHOT_DIR){await mkdir(process.env.SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:`${process.env.SCREENSHOT_DIR}/Cpp-Lab-Windows-Renderer-Mocked-Running.png`});}
-  await page.evaluate(()=>window.winPreviewQA.finish());await page.getByText('The program finished in the Windows console.').waitFor();
-  await run(page).click();await page.getByText(/Input and output are in the separate Windows console/).waitFor();
-  await page.getByRole('button',{name:'Stop',exact:true}).first().click();await page.getByRole('status').getByText('Stopped',{exact:true}).waitFor();assert.equal((await calls(page)).filter(c=>c[0]==='stop').length,1);
+  await page.evaluate(()=>window.winPreviewQA.finish());await page.getByText('Windows console run complete.',{exact:true}).waitFor();assert.equal(await page.locator('.program-terminal').count(),0);
+  await run(page).click();await page.getByText('Running in Windows console…',{exact:true}).waitFor();assert.equal(await page.locator('.program-terminal').count(),0);
+  await page.getByRole('button',{name:'Stop',exact:true}).first().click();await page.getByText('Windows console stopped.',{exact:true}).waitFor();assert.equal((await calls(page)).filter(c=>c[0]==='stop').length,1);
   await page.goto(origin+'/#/settings');await choice.selectOption('in-app');await page.getByText(/The in-app terminal runs offline in isolation/).waitFor();assert.equal(await choice.inputValue(),'in-app');
   await edit(page);await run(page).click();await completeIsolated(page);assert.equal((await calls(page)).filter(c=>c[0]==='run').length,2);
  }finally{await page.close();}
@@ -64,8 +66,9 @@ test('renderer chooses the native console after consent, can finish and Stop, an
 
 test('renderer uses WASM on first-use decline or proven unavailable, without retrying an uncertain native run',async()=>{
  const decline=await browser.newPage({viewport:{width:1200,height:800}}),page=await browser.newPage({viewport:{width:1200,height:800}});
+ decline.setDefaultTimeout(18000);page.setDefaultTimeout(18000);
  try{
-  await fake(decline,{initial:'unset',firstDecision:'no',mode:'normal'});await edit(decline);await run(decline).click();await completeIsolated(decline);assert.deepEqual(await calls(decline),[['prepare']]);
+  await fake(decline,{initial:'unset',firstDecision:'no',mode:'normal'});await edit(decline);await run(decline).click();await completeIsolated(decline);assert.deepEqual(await calls(decline),[['prepare']]);await decline.close();
   await fake(page,{initial:'enabled',mode:'unavailable'});await edit(page);await run(page).click();await completeIsolated(page);assert.equal((await calls(page)).filter(c=>c[0]==='run').length,1);
   await page.evaluate(()=>window.winPreviewQA.setMode('unknown'));await run(page).click();await page.getByText('The Windows runner stopped unexpectedly.',{exact:true}).waitFor();
   assert.equal(await page.getByText('Sum = 15',{exact:true}).count(),0);

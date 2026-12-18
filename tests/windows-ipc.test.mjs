@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {EventEmitter} from 'node:events';
-import {mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {mkdtemp,readFile,rm,stat,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -8,6 +9,7 @@ import test from 'node:test';
 
 // Exercise the shipped host and preload code, with Electron and the native runner stood in.
 const root=path.resolve('desktop');
+const requireReal=createRequire(import.meta.url);
 const mainSource=await readFile(path.join(root,'main.cjs'),'utf8');
 const preloadSource=await readFile(path.join(root,'preload.cjs'),'utf8');
 const enabled={available:true,enabled:true,chosen:true};
@@ -24,6 +26,7 @@ async function createHost(dir,platform='win32'){
  const app=new EventEmitter();
  app.enableSandbox=()=>{log.sandbox=true;};
  app.whenReady=async()=>{};
+ app.requestSingleInstanceLock=()=>{log.instanceLocked=true;return true;};
  app.getPath=()=>dir;
  app.quit=()=>{};
  app.exit=code=>assert.fail(`unexpected exit ${code}`);
@@ -47,11 +50,13 @@ async function createHost(dir,platform='win32'){
   return window;
  }
  const electron={app,BrowserWindow,ipcMain,session:{defaultSession:{setPermissionRequestHandler(){},setPermissionCheckHandler(){}}},protocol:{registerSchemesAsPrivileged(){},handle(){}},Menu:{setApplicationMenu(){}},dialog:{async showMessageBox(_win,options){log.choices.push(options);assert.ok(choiceQueue.length,'unplanned question');return {response:await choiceQueue.shift()};}}};
- const runtime={platform,resourcesPath:root,isMainFrame:true};
+ const runtime={platform,resourcesPath:root,isMainFrame:true,argv:[]};
  vm.runInNewContext(mainSource,{require:name=>{
   if(name==='electron')return electron;
   if(name==='./native-runner.cjs')return {createNativeRunner:()=>runner};
-  if(name==='node:fs/promises')return {readFile,writeFile,rm};
+  if(name==='node:fs/promises')return {readFile,writeFile,rm,stat};
+  if(name==='./windows-maintenance.cjs'||name==='./package.json')return requireReal(path.join(root,name));
+  if(name==='./update-config.json')throw Error('Release configuration is absent in this consent test.');
   if(name==='node:path')return path;
   if(name==='node:url')return {};
   assert.fail(`unexpected import ${name}`);
@@ -74,7 +79,7 @@ await test('Windows host and preload require informed first-use choice, remember
  try{
   await writeFile(path.join(user,'native-cpp-opt-in'),'enabled\n');
   const h=await createHost(user),api=h.bridgeAPI.cppLabNative;
-  assert.equal(h.log.sandbox,true);assert.equal(h.log.options.webPreferences.sandbox,true);assert.equal(h.log.options.webPreferences.contextIsolation,true);
+  assert.equal(h.log.sandbox,true);assert.equal(h.log.instanceLocked,true);assert.equal(h.log.options.webPreferences.sandbox,true);assert.equal(h.log.options.webPreferences.contextIsolation,true);
   assert.deepEqual(state(await api.status()),unset);
   assert.deepEqual(state(await api.run(1,'int main(){}','','c++17')),unavailable);assert.equal(h.log.runs.length,0);
   h.answer(0);assert.deepEqual(state(await api.prepare()),isolated);
