@@ -1,0 +1,10 @@
+import type {DebugMeta,DebugTrace} from './debugIr';
+export type Standard = 'c++17'|'c++20'|'c++23';
+export type SymbolQuery={name:string;scope:string;offset:number};
+export type SymbolInfo={name:string;kind:string;signature:string;definition?:number};
+type ToolJob={id:number;source:string;standard:Standard;toolchain:string};
+export type CompileRequest={id:number;mode:'warm';toolchain:string}|ToolJob&({mode:'compile'|'diagnose'|'debug'}|{mode:'complete';line:number;column:number;prefix:string}|{mode:'symbol';query:SymbolQuery});
+export type Suggestion={label:string;detail:string};
+export type CompileReply=({kind:'warm'}|{kind:'compile-start';setupMs:number}|{kind:'compiled';bytes:ArrayBuffer;diagnostics:string;ms:number;cached:boolean;fastHeaders?:boolean;debug?:DebugMeta}|{kind:'compile-error'|'unavailable';diagnostics:string;ms:number}|{kind:'analysis';diagnostics:string;suggestions:Suggestion[]}|{kind:'symbol';symbol:SymbolInfo|null})&{id:number};
+export type ExecutionRequest={bytes:ArrayBuffer;input:string;debug?:DebugMeta;interactive?:boolean}|{kind:'stdin';text:string;close?:boolean};
+export type ExecutionReply={kind:'output';stream:'stdout'|'stderr';text:string}|{kind:'started'|'input-request'|'input-resume'}|{kind:'exit';exitCode:number;ms:number;trap?:string;truncated:boolean;trace?:DebugTrace};

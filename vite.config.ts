@@ -1,0 +1,4 @@
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+const policy="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://api.github.com https://github.com https://release-assets.githubusercontent.com https://objects.githubusercontent.com; img-src 'self' data: blob:; font-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'";
+export default defineConfig({plugins:[react(),{name:'local-app-policy',apply:'build',transformIndexHtml:html=>html.replace('<head>',`<head><meta http-equiv="Content-Security-Policy" content="${policy}">`)}],base:'./',server:{watch:{ignored:['**/.desktop-cache/**','**/.toolchain-cache/**','**/android/**']}},build:{target:'es2020',assetsInlineLimit:file=>file.endsWith('.woff2')?false:undefined}});

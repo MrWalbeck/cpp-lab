@@ -1,0 +1,6 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["src/main.tsx", "desktop/main.cjs", "desktop/preload.cjs", "scripts/*.mjs", "scripts/test-native-windows.cjs", "tests/*.mjs"],
+  "project": ["src/**/*.{ts,tsx}", "desktop/*.cjs", "scripts/*.{cjs,mjs}", "tests/*.mjs", "*.ts"],
+  "ignoreBinaries": ["xdotool", "import"]
+}

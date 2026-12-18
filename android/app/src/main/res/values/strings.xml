@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Cpp Lab</string>
+    <string name="title_activity_main">Cpp Lab</string>
+    <string name="package_name">com.rameez.cpplab</string>
+    <string name="custom_url_scheme">com.rameez.cpplab</string>
+    <string name="widget_tip_preview_title">Cpp Lab · Daily tip</string>
+    <string name="widget_tip_preview_text">Use const when a value should not change.</string>
+    <string name="widget_progress_preview_title">Cpp Lab · Progress</string>
+    <string name="widget_progress_preview_text">7% complete\n8 programs run</string>
+    <string name="widget_practice_now">Practice now</string>
+</resources>

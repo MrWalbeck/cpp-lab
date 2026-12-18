@@ -1,0 +1,42 @@
+# Dependencies and generated web/desktop outputs
+node_modules/
+dist/
+.toolchain-cache/
+.desktop-cache/
+public/toolchain/
+coverage/
+playwright-report/
+test-results/
+
+# Android SDK machine state and Capacitor generation
+.gradle/
+**/build/
+android/local.properties
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+
+# Local configuration and release secrets
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.pem
+*.key
+*.pk8
+*.pkcs8
+*.p12
+*.pfx
+*.apk
+*.exe
+*.sig
+cpp-lab-manifest.json
+release-signing/
+
+# Editor/OS files
+.idea/
+.vscode/
+.DS_Store
+__pycache__/
+*.log

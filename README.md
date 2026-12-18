@@ -98,6 +98,17 @@ A newer signed release shows its notes and a download button. After verification
 
 </details>
 
+## Build from source
+
+Use Node.js 22, npm and Python 3. `npm ci` installs the dependencies. `npm run dev` opens the web app locally; `npm run build` creates the offline-ready web bundle. The build fetches and prepares pinned compiler assets; the installed app does not need the internet to compile programs.
+
+- `src/` contains the interface, editor, offline compiler integration, lessons and exercises.
+- `android/` contains the Capacitor Android app. For a local debug APK, build the web bundle, run `npx cap sync android`, then run `./gradlew assembleDebug` inside `android/` with JDK 17 and Android SDK 34 installed.
+- `desktop/` contains the Electron window, Windows Setup and native console source. See [compiler and packaging notes](docs/COMPILER.md).
+- `scripts/` and `tests/` contain build and test workflows. See [Contributing](CONTRIBUTING.md) and [release updates](docs/UPDATES.md).
+
+This is the first public source snapshot. Earlier release tags still identify their original published releases; their automatically generated GitHub archives are not a substitute for this public source tree. Official packages use release credentials that are not part of the repository. Local builds do not enable the official updater unless configured with a trusted public key.
+
 ## Credits
 
-Cpp Lab by **Syed Rameez Haider Rizvi**. This repository hosts the official downloads and documentation; it does not publish the app source. Free to download is not an open-source license. Bundled third-party components retain their own licenses.
+Cpp Lab by **Syed Rameez Haider Rizvi**. The original source and documentation in this repository are under the [MIT License](LICENSE). Bundled third-party components keep their own licenses; see the [third-party notices](public/licenses/THIRD-PARTY.txt).

@@ -1,0 +1,18 @@
+import {useState} from 'react';
+import {Bookmark,Layers3,Plus,RotateCw} from 'lucide-react';
+import {builtInCards,reviewRatings,scheduleCard,type Card,type Rating} from './flashcards';
+import {lessons} from './content';
+import type {State} from './storage';
+export default function FlashcardsPage({data,update}:{data:State;update:(p:Partial<State>)=>void}){
+ const [deck,setDeck]=useState('Concepts'),[current,choose]=useState<Card>(),[open,setOpen]=useState(false),[editing,setEditing]=useState(false),[front,setFront]=useState(''),[back,setBack]=useState(''),[message,setMessage]=useState('');
+ const cards=[...builtInCards,...data.customCards,...data.bookmarks.flatMap(id=>{const l=lessons.find(x=>x.id===id);return l?[{id:'bookmark-'+id,front:l.title,back:l.summary+'\n'+l.concept,deck:'My bookmarks'}]:[];})];
+ const categories=['Concepts','Syntax','STL','Errors','My bookmarks','Custom'];const due=(d:string)=>cards.filter(c=>c.deck===d&&(data.cardReviews[c.id]?.due??0)<=Date.now());
+ const start=()=>{choose(due(deck)[0]);setOpen(false);setMessage('');};
+ const rate=(r:Rating)=>{if(!current)return;const next=scheduleCard(data.cardReviews[current.id],r);update({cardReviews:{...data.cardReviews,[current.id]:next}});choose(due(deck).filter(c=>c.id!==current.id)[0]);setOpen(false);setMessage(`Scheduled for ${new Date(next.due).toLocaleDateString()}${next.due-Date.now()<86400000?' at '+new Date(next.due).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):''}.`);};
+ const add=()=>{if(!front.trim()||!back.trim()||data.customCards.length>=100)return;update({customCards:[...data.customCards,{id:'custom-'+crypto.randomUUID(),front:front.trim(),back:back.trim(),deck:'Custom'}]});setDeck('Custom');choose(undefined);setEditing(false);setFront('');setBack('');setMessage('Flashcard added.');};
+ return <><div className="page-heading"><div><h1>Flashcards</h1><p>Recall the answer before turning the card.</p></div><button className="icon-button" aria-label="Add flashcard" onClick={()=>setEditing(!editing)}><Plus size={20}/></button></div>
+ {editing&&<div className="panel settings-panel"><h2>New flashcard</h2><label htmlFor="card-front">Prompt</label><input id="card-front" value={front} maxLength={120} onChange={e=>setFront(e.target.value)}/><label htmlFor="card-back">Answer</label><textarea id="card-back" value={back} maxLength={600} onChange={e=>setBack(e.target.value)}/><button className="primary" disabled={!front.trim()||!back.trim()} onClick={add}>Save flashcard</button></div>}
+ <label className="topic-picker">Deck<select value={deck} onChange={e=>{setDeck(e.target.value);choose(undefined);setOpen(false);}}>{categories.map(d=><option key={d} value={d}>{d} · {due(d).length} due</option>)}</select></label>
+ {current?<div className="panel flash-card"><div className="eyebrow">{deck} · {due(deck).length} due</div><h2>{current.front}</h2>{open?<><p>{current.back}</p><div className="flash-ratings">{reviewRatings.map(r=><button key={r} className="secondary" onClick={()=>rate(r)}>{r[0].toUpperCase()+r.slice(1)}</button>)}</div></>:<button className="primary" onClick={()=>setOpen(true)}><RotateCw size={16}/> Flip card</button>}</div>:<div className="feature flash-card"><Layers3 className="accent" size={24}/><h2>{due(deck).length?`${due(deck).length} due`:'No cards due'}</h2><p>{deck==='My bookmarks'&&!cards.some(c=>c.deck===deck)?'Bookmark a lesson to add a card for it.':'Answer from memory, then rate how hard it felt.'}</p>{due(deck).length>0&&<button className="primary" onClick={start}><Bookmark size={18}/> Review cards</button>}</div>}
+ {message&&<p role="status">{message}</p>}</>;
+}

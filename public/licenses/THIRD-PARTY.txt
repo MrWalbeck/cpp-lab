@@ -1,0 +1,15 @@
+Cpp Lab third-party notices
+
+npm-notices.txt contains package-provided notices for the incorporated JavaScript libraries, including React, React Router, CodeMirror, Lezer, Capacitor, Lucide, the WASI shim, and wasm-fmt's Clang formatter. The three font OFL notices are included separately.
+
+The YoWASP Clang package (22.0.0-git20695-13) prepares LLVM/Clang/LLD for WebAssembly. Cpp Lab changes the packaged runtime resource-size constant and assembles a combined, pinned WASI sysroot for offline use. See upstream/yowasp-clang.txt, upstream/yowasp-runtime.txt, upstream/nanotar.txt, upstream/llvm.txt, upstream/wasi-sdk.txt, and upstream/wasi-libc.txt.
+
+Source projects:
+https://github.com/YoWASP/clang
+https://github.com/YoWASP/runtime-js
+https://github.com/unjs/nanotar
+https://github.com/llvm/llvm-project
+https://github.com/WebAssembly/wasi-sdk
+https://github.com/WebAssembly/wasi-libc
+
+The desktop preview includes Electron. Electron and Chromium notices are at the root of the desktop distribution. If bundled, LLVM-MinGW's license and third-party notices are in resources/cpp-native/llvm/LICENSE.TXT. The NSIS installer notice is also included (upstream/nsis.txt).

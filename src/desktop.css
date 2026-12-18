@@ -1,0 +1,98 @@
+/* Window controls are drawn by Electron, above this draggable strip. */
+:root[data-desktop-shell] { --title-strip:36px; --title-surface:#1f1d1a; --title-ink:#faf7f2; }
+:root[data-desktop-shell][data-theme=light] { --title-surface:#faf7f2; --title-ink:#252019; }
+[data-desktop-shell] #root { padding-top:calc(var(--title-strip) + 1px); }
+.desktop-titlebar {
+ position:fixed; top:0; left:0; right:0; height:var(--title-strip); z-index:100;
+ background:var(--title-surface); color:var(--title-ink);
+}
+.desktop-titlebar::after { content:""; position:absolute; inset:100% 0 auto; height:1px; background:var(--border); pointer-events:none; }
+.desktop-titlebar-inner {
+ display:flex; height:100%; align-items:center; gap:7px; padding:0 13px;
+ width:env(titlebar-area-width,calc(100% - 145px));
+ font:640 12px var(--ui); user-select:none; -webkit-app-region:drag; app-region:drag;
+}
+.desktop-titlebar-inner img { width:18px; height:18px; }
+[data-desktop-shell] .app,[data-desktop-shell] .workspace:not(.focus-mode) { min-height:calc(100dvh - var(--title-strip) - 1px); }
+[data-desktop-shell] .editor-title { top:calc(var(--title-strip) + 1px); }
+[data-desktop-shell] .focus-mode { top:calc(var(--title-strip) + 1px); height:calc(var(--focus-height,100dvh) - var(--title-strip) - 1px); }
+[data-desktop-shell] .focus-mode .editor-title { top:0; }
+.local-files { min-width:0; }
+.local-file-actions { display:flex; gap:7px; flex-wrap:wrap; }
+.folder-picks { border:1px solid var(--border); border-radius:8px; margin-top:9px; padding:8px; }
+.folder-picks>div { display:flex; justify-content:space-between; gap:6px; }
+.folder-picks ul { list-style:none; margin:5px 0 0; padding:0; max-height:180px; overflow:auto; }
+.folder-picks li button { display:block; text-align:left; padding:5px 2px; overflow-wrap:anywhere; }
+.desktop-files { display:none; }
+@media(min-width:1100px) {
+ [data-desktop-shell] .editor-shell .workspace:not(.focus-mode,.keyboard-mode) .editor-layout { grid-template-columns:172px minmax(0,1fr) clamp(226px,21vw,320px); align-items:start; }
+ [data-desktop-shell] .editor-shell .workspace:not(.focus-mode,.keyboard-mode) .cm-editor { height:clamp(340px,calc(100dvh - 241px),1280px); }
+ [data-desktop-shell] .editor-shell:not(.editor-shell-focused) { grid-template-columns:122px minmax(0,1fr); }
+ [data-desktop-shell] .editor-nav-brand { display:none; }
+ .desktop-files { display:flex; flex-direction:column; min-width:0; border:1px solid var(--border); border-radius:10px; align-self:stretch; background:var(--surface); overflow:hidden; }
+ .desktop-files-label { display:flex; align-items:center; gap:7px; padding:0 9px; height:33px; background:var(--nav-bg); border-bottom:1px solid var(--border); font:11px var(--mono); }
+ .desktop-files-label svg { color:var(--accent-text); }
+ .desktop-files .local-files { padding:8px; border-bottom:1px solid var(--border); }
+ .desktop-files .local-file-actions { display:grid; grid-template-columns:1fr; gap:4px; }
+ .desktop-files .local-file-actions .secondary { justify-content:flex-start; min-height:33px; padding:5px 8px; font-size:11px; }
+ .desktop-files .local-files p { padding:3px 2px; margin:4px 0 0; color:var(--muted); font-size:11px; }
+ .desktop-file-list { padding:8px; flex:1; min-height:88px; overflow:auto; }
+ .desktop-file-list p { margin:0 4px 5px; color:var(--muted); font:9px var(--mono); letter-spacing:.09em; }
+ .desktop-file-list button { display:flex; align-items:center; gap:6px; width:100%; padding:7px 5px; text-align:left; border-radius:5px; font:11px var(--mono); }
+ .desktop-file-list button[aria-current=true],.desktop-file-list button:hover { background:var(--surface2); }
+ .desktop-file-list button[aria-current=true] svg { color:var(--accent-text); }
+ .desktop-file-list button svg { flex:none; }
+ .desktop-file-list button span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+ [data-desktop-shell] .workspace:not(.focus-mode,.keyboard-mode) .symbols { display:none; }
+ [data-desktop-shell] .workspace:not(.focus-mode,.keyboard-mode) .snippet-bar { margin-top:7px; }
+ .desktop-files .desktop-manage { min-height:31px; margin:7px 8px; font-size:11px; }
+}
+/* Wide layouts favour short labels and a single accent, without ornamental panels. */
+@media(min-width:760px) {
+ .home-workbench { align-items:start; }
+ .today-task { min-height:0; padding:23px; background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:9px; color:var(--text); }
+ .today-task::before,.practice-motif,.chapter-index { display:none; }
+ .today-kicker { color:var(--accent-text); margin-bottom:12px; }
+ .today-task h2 { max-width:none; font-size:clamp(37px,4.3vw,60px); color:var(--text); }
+ .today-meta,.today-description { color:var(--muted); }
+ .today-cta { background:var(--accent); color:var(--accent-ink); border:0; min-height:38px; }
+ .today-cta:hover { filter:brightness(.94); background:var(--accent); }
+ .today-cta:focus-visible { outline-color:var(--accent-text); }
+ .home-shortcuts a:nth-child(n) .shortcut-icon,.home-lab-icon,.practice-links .row-link:nth-child(n) .tile-icon { background:var(--surface2); color:var(--muted); }
+ .home-lab-link { border-top:1px solid var(--border); padding-block:10px; }
+ .learn-grid .chapter,.practice-feature { background:var(--surface); border-color:var(--border); border-radius:9px; }
+ .learn-grid .chapter h2,.practice-feature>p { max-width:none; }
+}
+.desktop-course-outline { display:none; }
+@media(min-width:1000px) {
+ [data-desktop-shell] .lab-home { max-width:1280px; }
+ .desktop-course-outline { display:block; margin:28px 0 0; border-top:1px solid var(--border); padding-top:17px; }
+ .desktop-course-outline>div { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+ .desktop-course-outline h2 { margin:0; font-size:27px; }
+ .desktop-course-outline>div>span { color:var(--muted); font-size:12px; }
+ .desktop-course-outline ol { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 22px; list-style:none; padding:0; margin:9px 0 0; }
+ .desktop-course-outline a { display:grid; grid-template-columns:24px minmax(0,1fr) auto 17px; align-items:center; gap:8px; min-height:38px; border-bottom:1px solid var(--border); padding:3px 5px; }
+ .desktop-course-outline a:hover { background:var(--surface2); }
+ .desktop-course-outline a strong { font-size:13px; }
+ .desktop-course-outline a span,.desktop-course-outline a small { font:11px var(--mono); color:var(--muted); }
+ .desktop-course-outline a svg { color:var(--accent-text); }
+}
+@media(min-width:1601px) {
+ [data-desktop-shell] .app,[data-desktop-shell] .editor-shell { max-width:1720px; }
+ [data-desktop-shell] .editor-shell .workspace:not(.focus-mode,.keyboard-mode) .editor-layout { grid-template-columns:188px minmax(0,1fr) clamp(285px,21vw,350px); }
+}
+@media(min-width:760px) {
+ [data-desktop-shell] .editor-shell .workspace:not(.focus-mode,.keyboard-mode) .editor-title { gap:8px; padding-inline:14px; min-height:60px; }
+ [data-desktop-shell] .editor-title :is(.icon-button,.icon-mini),[data-desktop-shell] .focus-toolbar :is(.editor-tools-toggle,.focus-console-toggle) { display:inline-flex; align-items:center; justify-content:center; flex:0 0 38px; height:38px; min-height:38px; width:38px; margin:0; padding:0; border:1px solid var(--border); border-radius:8px; color:var(--text); background:var(--surface); }
+ [data-desktop-shell] .editor-title .run,[data-desktop-shell] .focus-toolbar .focus-run { height:38px; min-height:38px; min-width:76px; flex:none; padding:0 11px; margin:0 0 0 4px; border-radius:8px; }
+ [data-desktop-shell] .focus-toolbar { min-height:60px; padding-inline:14px; }
+ [data-desktop-shell] .focus-actions { gap:8px; }
+ [data-desktop-shell] .focus-actions .exit-focus { height:38px; min-height:38px; border-radius:8px; padding-inline:9px; }
+}
+@media(min-width:2200px) {
+ [data-desktop-shell] .app,[data-desktop-shell] .editor-shell { max-width:2060px; }
+ [data-desktop-shell] .lab-home { max-width:1400px; }
+ [data-desktop-shell] .editor-shell .workspace:not(.focus-mode,.keyboard-mode) .editor-layout { grid-template-columns:214px minmax(0,1fr) clamp(330px,16vw,405px); }
+ [data-desktop-shell] .editor-surface .cm-editor { font-size:calc(var(--editor-font-size,13px) + 2px); }
+ [data-desktop-shell] .workspace:not(.focus-mode,.keyboard-mode) .editor-side .console { max-height:none; }
+}
