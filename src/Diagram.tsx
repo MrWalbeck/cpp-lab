@@ -1,9 +1,10 @@
 import {useEffect,useRef,useState} from 'react';
 import {useNavigate} from 'react-router-dom';
-import {CodeXml,GitBranch,Plus,Trash2} from 'lucide-react';
+import {CodeXml,FolderOpen,GitBranch,Plus,Trash2} from 'lucide-react';
 import {DiagramCanvas} from './DiagramCanvas';
 import {generateDiagramCode,type Access,type DiagramClass,type DiagramMember} from './diagramModel';
 import type {DiagramStandard} from './compiler/diagramParser';
+import {importDiagramFiles,MAX_PROJECT_BYTES,type DiagramFile} from './compiler/diagramProject';
 import './diagram.css';
 
 const example=`#include <string>
@@ -32,29 +33,45 @@ private:
     int marks = 0;
     Course course;
 };`;
+const projectExample:DiagramFile[]=[
+ {path:'include/Person.hpp',source:'#pragma once\n#include <string>\nnamespace campus {\nstruct Person { virtual std::string role() const = 0; };\nstruct Mentor { void review(); };\n}'},
+ {path:'include/Course.hpp',source:'#pragma once\n#include <string>\nnamespace campus { struct Course { int code; std::string title; }; }'},
+ {path:'include/Student.hpp',source:'#pragma once\n#include "Person.hpp"\n#include "Course.hpp"\nnamespace campus { class Student : public Person, public Mentor { public: std::string role() const override; private: Course current; }; }'},
+ {path:'src/Student.cpp',source:'#include "Student.hpp"\nstd::string campus::Student::role() const { return "Student"; }'},
+ {path:'src/main.cpp',source:'#include "Student.hpp"\nint main() { campus::Student student; }'},
+];
 const makeClass=(n:number):DiagramClass=>({name:`Class${n}`,kind:'class',members:[],bases:[]});
 const accesses:Access[]=['public','protected','private'];
 export default function Diagram({draft,save}:{draft:string;save:(code:string)=>void}){
- const [tab,setTab]=useState<'source'|'build'>('source'),[input,setInput]=useState(draft),[standard,setStandard]=useState<DiagramStandard>('c++17');
+ const [tab,setTab]=useState<'source'|'project'|'build'>('source'),[input,setInput]=useState(draft),[standard,setStandard]=useState<DiagramStandard>('c++17');
+ const [files,setFiles]=useState<DiagramFile[]>([]),[importing,setImporting]=useState(false),[fileError,setFileError]=useState(''),[resultMode,setResultMode]=useState<'source'|'project'>('source');
+ const folderPicker=useRef<HTMLInputElement>(null),filePicker=useRef<HTMLInputElement>(null);
  const [classes,setClasses]=useState<DiagramClass[]>([]),[made,setMade]=useState<DiagramClass[]>([makeClass(1)]);
  const [sourceError,setSourceError]=useState(''),[builderError,setBuilderError]=useState(''),[warning,setWarning]=useState(''),[generated,setGenerated]=useState(''),[progress,setProgress]=useState(''),[result,setResult]=useState(0),[dirty,setDirty]=useState(false);
  const worker=useRef<Worker>(),timeout=useRef<number>(),counter=useRef(2);const navigate=useNavigate();
  const stop=()=>{worker.current?.terminate();worker.current=undefined;window.clearTimeout(timeout.current);};
  useEffect(()=>stop,[]);
- const parse=()=>{
-  if(input.length>24000){setSourceError('Use a draft under 24,000 characters.');return;}
-  setProgress('Starting local C++ parser…');setSourceError('');setWarning('');setClasses([]);setDirty(false);
+ useEffect(()=>{folderPicker.current?.setAttribute('webkitdirectory','');},[tab]);
+ const parse=(mode:'source'|'project')=>{
+  const selected=mode==='source'?[{path:'main.cpp',source:input}]:files;
+  setResultMode(mode);setProgress('Starting local C++ parser…');setSourceError('');setWarning('');setClasses([]);setDirty(false);
   const finish=()=>{window.clearTimeout(timeout.current);setProgress('');};
   const fail=(message:string)=>{stop();finish();setSourceError(message);};
+  const arm=()=>{window.clearTimeout(timeout.current);timeout.current=window.setTimeout(()=>fail('One compiler step stopped responding. Try a smaller source folder or check its headers.'),60000);};
   try{
    const w=worker.current??=new Worker(new URL('./compiler/diagram.worker.ts',import.meta.url),{type:'module'});
    w.onerror=()=>fail('The local class parser could not start.');
-   w.onmessage=({data})=>{if(data.progress){setProgress(data.progress);return;}finish();if(data.error)setSourceError(data.error);else{setClasses(data.classes);setWarning(data.warning);setResult(r=>r+1);}};
-   timeout.current=window.setTimeout(()=>fail('The class parser ran out of time. Try fewer classes or headers.'),56000);
-   w.postMessage({source:input,standard,toolchain:new URL('toolchain/bundle.js',document.baseURI).href});
+   w.onmessage=({data})=>{if(data.progress){setProgress(data.progress);arm();return;}finish();if(data.error)setSourceError(data.error);else{setClasses(data.classes);setWarning(data.warning);setResult(r=>r+1);}};
+   arm();w.postMessage({files:selected,standard,toolchain:new URL('toolchain/bundle.js',document.baseURI).href});
   }catch{fail('The local class parser could not start.');}
  };
- const editSource=(value:string)=>{setInput(value);setDirty(true);setSourceError('');};
+ const load=async(list:FileList|null,replace:boolean)=>{
+  if(!list?.length)return;setImporting(true);setFileError('');
+  try{const next=await importDiagramFiles(list);const prior=replace?[]:files;const paths=new Set(prior.map(f=>f.path));const encoder=new TextEncoder();if([...prior,...next].reduce((sum,f)=>sum+encoder.encode(f.source).length,0)>MAX_PROJECT_BYTES)throw Error('The project exceeds the 8 MB source workspace size. Remove files you do not need.');const dupe=next.find(f=>paths.has(f.path));if(dupe)throw Error(`${dupe.path} is already selected. Remove the older file before adding its replacement.`);setFiles([...prior,...next]);setDirty(true);}
+  catch(e){setFileError(e instanceof Error?e.message:'Could not read the selected files.');}
+  finally{setImporting(false);}
+ };
+ const editSource=(value:string)=>{setInput(value);if(resultMode==='source'){setDirty(true);setSourceError('');}};
  const update=(i:number,p:Partial<DiagramClass>)=>{
   setGenerated('');setBuilderError('');setMade(items=>items.map((c,index)=>{
    if(index===i)return {...c,...p};
@@ -67,16 +84,28 @@ export default function Diagram({draft,save}:{draft:string;save:(code:string)=>v
  return <div className="diagram-page">
   <div className="page-heading"><div><div className="eyebrow">C++ WORKBENCH</div><h1>Class diagrams</h1><p>See how your C++ types, members, and relationships fit together.</p></div></div>
   <div className="panel diagram-source-panel">
-   <div className="segmented diagram-tabs" role="tablist" aria-label="Diagram mode"><button type="button" role="tab" aria-selected={tab==='source'} onClick={()=>setTab('source')}>Code to diagram</button><button type="button" role="tab" aria-selected={tab==='build'} onClick={()=>setTab('build')}>Diagram to code</button></div>
-   {tab==='source'?<>
-    <div className="diagram-input-header"><label htmlFor="diagram-code">C++ source <span>Parsed offline · never run</span></label><label className="diagram-standard">C++ standard<select value={standard} disabled={!!progress} onChange={e=>{setStandard(e.target.value as DiagramStandard);setDirty(true);}}><option value="c++17">C++17</option><option value="c++20">C++20</option><option value="c++23">C++23</option></select></label></div>
-    <textarea id="diagram-code" className="lab-editor diagram-editor" value={input} disabled={!!progress} spellCheck={false} onChange={e=>editSource(e.target.value)}/>
-    <div className="diagram-buttons"><button type="button" className="primary" disabled={!!progress||!input.trim()} onClick={parse}><GitBranch size={17}/> {progress?'Reading types…':'Generate diagram'}</button><button type="button" className="secondary" disabled={!!progress} onClick={()=>editSource(example)}>Use example</button><button type="button" className="secondary" disabled={!!progress||!draft.trim()||draft===input} onClick={()=>editSource(draft)}>Use editor draft</button>{progress&&<button type="button" className="secondary" onClick={()=>{stop();setProgress('');}}>Cancel</button>}{classes.length>0&&<button type="button" className="secondary" onClick={()=>document.getElementById('diagram-board')?.scrollIntoView({block:'start'})}>View type map</button>}</div>
-    <p className="diagram-source-note">Paste one self-contained file or snippet, including the definitions you want to see.</p>
+   <div className="segmented diagram-tabs" role="tablist" aria-label="Diagram mode"><button type="button" role="tab" aria-selected={tab==='source'} disabled={!!progress||importing} onClick={()=>setTab('source')}>Code to diagram</button><button type="button" role="tab" aria-selected={tab==='project'} disabled={!!progress||importing} onClick={()=>setTab('project')}>Project files</button><button type="button" role="tab" aria-selected={tab==='build'} disabled={!!progress||importing} onClick={()=>setTab('build')}>Diagram to code</button></div>
+   {tab!=='build'?<>
+    <div className="diagram-input-header"><label htmlFor={tab==='source'?'diagram-code':undefined}>{tab==='source'?'C++ source':'C++ project'} <span>Parsed offline · never run</span></label><label className="diagram-standard">C++ standard<select value={standard} disabled={!!progress} onChange={e=>{setStandard(e.target.value as DiagramStandard);setDirty(true);}}><option value="c++17">C++17</option><option value="c++20">C++20</option><option value="c++23">C++23</option></select></label></div>
+    {tab==='source'?<>
+     <textarea id="diagram-code" className="lab-editor diagram-editor" value={input} disabled={!!progress} spellCheck={false} onChange={e=>editSource(e.target.value)}/>
+     <div className="diagram-buttons"><button type="button" className="secondary" disabled={!!progress} onClick={()=>editSource(example)}>Use example</button><button type="button" className="secondary" disabled={!!progress||!draft.trim()||draft===input} onClick={()=>editSource(draft)}>Use editor draft</button></div>
+     <p className="diagram-source-note">Paste a draft here, or open Project files to analyze headers and source files together.</p>
+    </>:<div className="diagram-project">
+     <p>Choose the project's source folder, including its local headers. Files stay on this device and are only held for this session.</p>
+     <input ref={folderPicker} type="file" className="diagram-picker" tabIndex={-1} multiple aria-label="Select project folder" onChange={e=>{void load(e.currentTarget.files,true);e.currentTarget.value='';}}/>
+     <input ref={filePicker} type="file" className="diagram-picker" tabIndex={-1} multiple aria-label="Select C++ files" onChange={e=>{void load(e.currentTarget.files,false);e.currentTarget.value='';}}/>
+     <div className="diagram-buttons"><button type="button" className="secondary" disabled={!!progress||importing} onClick={()=>folderPicker.current?.click()}><FolderOpen size={16}/> Choose folder</button><button type="button" className="secondary" disabled={!!progress||importing} onClick={()=>filePicker.current?.click()}><Plus size={16}/> Add files</button><button type="button" className="secondary" disabled={!!progress||importing} onClick={()=>{if(files.length&&!window.confirm('Replace the current file selection with the example project?'))return;setFiles(projectExample);setFileError('');setDirty(true);}}>Use example project</button></div>
+     {importing&&<p role="status">Reading the selected files…</p>}
+     {fileError&&<p className="diagram-state diagram-error" role="alert">{fileError}</p>}
+     {files.length>0&&<details className="diagram-project-list"><summary>{files.length} C++ {files.length===1?'file':'files'} selected</summary><ul>{files.map(f=><li key={f.path}><code>{f.path}</code><button type="button" className="diagram-tool" disabled={!!progress||importing} aria-label={`Remove ${f.path}`} onClick={()=>{setFiles(items=>items.filter(p=>p.path!==f.path));setDirty(true);setFileError('');}}><Trash2 size={14}/></button></li>)}</ul></details>}
+     <p className="diagram-source-note">For nested includes, prefer Choose folder. Compiles for analysis only; no CMake, external libraries, or custom build flags are run.</p>
+    </div>}
+    <div className="diagram-buttons"><button type="button" className="primary" disabled={!!progress||importing||(tab==='source'?!input.trim():!files.length)} onClick={()=>parse(tab)}><GitBranch size={17}/> {progress?'Reading types…':tab==='source'?'Generate diagram':'Analyze project'}</button>{progress&&<button type="button" className="secondary" onClick={()=>{stop();setProgress('');}}>Cancel</button>}{classes.length>0&&resultMode===tab&&<button type="button" className="secondary" onClick={()=>document.getElementById('diagram-board')?.scrollIntoView({block:'start'})}>View type map</button>}</div>
     {progress&&<p className="diagram-state" role="status">{progress}</p>}
-    {sourceError&&<p className="diagram-state diagram-error" role="alert">{sourceError}</p>}
-    {dirty&&classes.length>0&&<p className="diagram-state" role="status">Source changed. Generate again to update the diagram.</p>}
-    {warning&&<p className="diagram-state" role="status">{warning}</p>}
+    {resultMode===tab&&sourceError&&<p className="diagram-state diagram-error" role="alert">{sourceError}</p>}
+    {resultMode===tab&&dirty&&classes.length>0&&<p className="diagram-state" role="status">{tab==='source'?'Source changed. Generate again to update the diagram.':'Project selection changed. Analyze again to update the diagram.'}</p>}
+    {resultMode===tab&&warning&&<p className="diagram-state" role="status">{warning}</p>}
    </>:<>
     <p>Sketch C++ classes or structs and generate a skeleton. Add method bodies and any required includes in the editor.</p>
     {made.map((c,i)=><section className="diagram-builder" key={i} aria-label={`Type ${i+1}`}>
@@ -89,12 +118,12 @@ export default function Diagram({draft,save}:{draft:string;save:(code:string)=>v
      </div>)}
      <button type="button" className="secondary" onClick={()=>update(i,{members:[...c.members,{name:'value',type:'int',access:c.kind==='struct'?'public':'private',kind:'field',params:[]}]})}><Plus size={15}/> Add member</button>
     </section>)}
-    <div className="diagram-buttons"><button type="button" className="secondary" disabled={made.length>=20} onClick={addClass}><Plus size={15}/> Add class</button><button type="button" className="primary" onClick={()=>{try{setGenerated(generateDiagramCode(made));setBuilderError('');}catch(e){setBuilderError(e instanceof Error?e.message:String(e));setGenerated('');}}}>Generate code</button></div>
+    <div className="diagram-buttons"><button type="button" className="secondary" onClick={addClass}><Plus size={15}/> Add class</button><button type="button" className="primary" onClick={()=>{try{setGenerated(generateDiagramCode(made));setBuilderError('');}catch(e){setBuilderError(e instanceof Error?e.message:String(e));setGenerated('');}}}>Generate code</button></div>
     {builderError&&<p className="diagram-state diagram-error" role="alert">{builderError}</p>}
     {generated&&<><pre>{generated}</pre><button type="button" className="secondary" onClick={()=>{if(draft.trim()&&!window.confirm('Replace the current editor draft with this generated skeleton?'))return;save(generated);navigate('/editor');}}><CodeXml size={16}/> Open in editor</button></>}
    </>}
   </div>
-  {tab==='source'&&classes.length>0&&<DiagramCanvas key={result} classes={classes}/>}
+  {tab!=='build'&&tab===resultMode&&classes.length>0&&<DiagramCanvas key={result} classes={classes} project={tab==='project'}/>}
   {tab==='build'&&made.length>0&&<DiagramCanvas classes={made} id="diagram-builder-board"/>}
  </div>;
 }

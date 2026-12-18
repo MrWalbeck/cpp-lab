@@ -35,20 +35,28 @@ export function diagramLayout(classes:DiagramClass[],edges:Relationship[],modes:
  const bases=new Map<string,string[]>();for(const e of edges)if(e.kind==='base')bases.set(e.from,[...(bases.get(e.from)??[]),e.to]);
  const rank=new Map<string,number>();
  const depth=(n:string,path=new Set<string>()):number=>{if(path.has(n))return 0;const cached=rank.get(n);if(cached!==undefined)return cached;const next=new Set(path).add(n);const result=Math.max(0,...(bases.get(n)??[]).map(b=>depth(b,next)+1));rank.set(n,result);return result;};
- const levels=new Map<number,DiagramClass[]>();for(const c of classes){const r=depth(c.name);levels.set(r,[...(levels.get(r)??[]),c]);}
- const cols=Math.min(4,Math.max(3,Math.ceil(Math.sqrt(classes.length))));
- const rows=[...levels.entries()].sort((a,b)=>a[0]-b[0]).flatMap(([,cs])=>Array.from({length:Math.ceil(cs.length/cols)},(_,i)=>cs.slice(i*cols,(i+1)*cols)));
- const gap=66,inset=60;const gridWidth=Math.max(1,...rows.map(r=>r.length))*(CARD_WIDTH+gap)-gap,width=gridWidth+2*inset;
+ const linked=new Set(edges.flatMap(e=>[e.from,e.to]));
+ const levels=new Map<number,DiagramClass[]>();for(const c of classes){const r=linked.has(c.name)?depth(c.name):Number.MAX_SAFE_INTEGER;levels.set(r,[...(levels.get(r)??[]),c]);}
+ const cols=classes.length>20?Math.min(14,Math.ceil(Math.sqrt(classes.length*1.7))):Math.min(4,Math.max(3,Math.ceil(Math.sqrt(classes.length))));
+ const activeLevels=[...levels.entries()].sort((a,b)=>a[0]-b[0]);
+ // For small maps, put unconnected roots on the top row so the relation graph still fits on screen.
+ if(classes.length<=20&&linked.size){const loose=levels.get(Number.MAX_SAFE_INTEGER);if(loose){const root=activeLevels.find(([r])=>r===0);if(root)root[1].push(...loose);activeLevels.pop();}}
+ const rows=activeLevels.flatMap(([level,cs])=>Array.from({length:Math.ceil(cs.length/cols)},(_,i)=>({loose:level===Number.MAX_SAFE_INTEGER,cards:cs.slice(i*cols,(i+1)*cols)})));
+ const gap=66,inset=60;const gridWidth=Math.max(1,...rows.map(r=>r.cards.length))*(CARD_WIDTH+gap)-gap,width=gridWidth+2*inset;
  const boxes=new Map<string,Box>();const floors:number[]=[];let y=40;
- rows.forEach((r,i)=>{const rw=r.length*(CARD_WIDTH+gap)-gap;const start=(width-rw)/2;let h=0;r.forEach((c,j)=>{const height=diagramCardHeight(c,modes[c.name]??1);boxes.set(c.name,{x:start+j*(CARD_WIDTH+gap),y,w:CARD_WIDTH,h:height,row:i});h=Math.max(h,height);});floors.push(y+h);y+=h+94;});
- return {boxes,width,height:y-48,floors};
+ rows.forEach(({cards,loose},i)=>{const rw=cards.length*(CARD_WIDTH+gap)-gap;const start=(width-rw)/2;let h=0;cards.forEach((c,j)=>{const height=diagramCardHeight(c,modes[c.name]??1);boxes.set(c.name,{x:start+j*(CARD_WIDTH+gap),y,w:CARD_WIDTH,h:height,row:i});h=Math.max(h,height);});floors.push(y+h);y+=h+(loose&&classes.length>20?54:94);});
+ const starts=new Map<string,Relationship[]>(),ends=new Map<string,Relationship[]>();
+ for(const e of edges)if(e.kind==='base'){(starts.get(e.from)??starts.set(e.from,[]).get(e.from)!).push(e);(ends.get(e.to)??ends.set(e.to,[]).get(e.to)!).push(e);}
+ const ports=new Map<Relationship,{start:number;end:number}>();
+ for(const list of starts.values())list.forEach((e,i)=>ports.set(e,{start:(i+1)/(list.length+1),end:.5}));
+ for(const list of ends.values())list.forEach((e,i)=>{ports.get(e)!.end=(i+1)/(list.length+1);});
+ return {boxes,width,height:y-25,floors,ports};
 }
-export function diagramPath(edge:Relationship,index:number,layout:ReturnType<typeof diagramLayout>,peers:Relationship[]){
+export function diagramPath(edge:Relationship,index:number,layout:ReturnType<typeof diagramLayout>){
  const a=layout.boxes.get(edge.from)!,b=layout.boxes.get(edge.to)!;
  const lane=16+(index%5)*7;
  if(edge.kind==='base'){
-  const sameStart=peers.filter(o=>o.kind===edge.kind&&o.from===edge.from),sameEnd=peers.filter(o=>o.kind===edge.kind&&o.to===edge.to);
-  const ax=a.x+a.w*(sameStart.indexOf(edge)+1)/(sameStart.length+1),bx=b.x+b.w*(sameEnd.indexOf(edge)+1)/(sameEnd.length+1);
+  const port=layout.ports.get(edge)!;const ax=a.x+a.w*port.start,bx=b.x+b.w*port.end;
   const ay=a.y,by=b.y+b.h+2;
   if(a.row-b.row===1){const mid=layout.floors[b.row]+35+(index%4)*8;return `M${ax},${ay} V${mid} H${bx} V${by}`;}
   const side=ax+bx>layout.width?layout.width-lane:lane;
