@@ -54,6 +54,14 @@ if(process.platform==='win32'&&process.argv.includes('--cpplab-finish-upgrade'))
   if(canceled||!filePath)return false;
   await writeFile(filePath,code,'utf8');return true;
  });
+ ipcMain.handle('cpplab:save-project-archive',async(event,name,base64)=>{
+  if(!mainFrame(event)||typeof name!=='string'||name.length>84||name[0]==='.'||path.basename(name)!==name||/[\\/<>:"|?*\x00-\x1f]/.test(name)||!name.toLowerCase().endsWith('.zip')||typeof base64!=='string'||base64.length>11184812||!/^[A-Za-z0-9+/]+={0,2}$/.test(base64))throw new Error('Invalid project ZIP');
+  const bytes=Buffer.from(base64,'base64');
+  if(bytes.length<22||bytes.length>8*1024*1024||![0x04034b50,0x06054b50].includes(bytes.readUInt32LE(0))||bytes.readUInt32LE(bytes.length-22)!==0x06054b50)throw new Error('Invalid project ZIP');
+  const {canceled,filePath}=await dialog.showSaveDialog(win,{title:'Save project ZIP',defaultPath:path.join(app.getPath('documents'),name),filters:[{name:'ZIP archive',extensions:['zip']}],properties:['showOverwriteConfirmation']});
+  if(canceled||!filePath)return false;
+  await writeFile(filePath,bytes);return true;
+ });
  if(process.platform==='win32'){
   // Only this trusted frame can request a checked update. The main process owns the release URL, key and file path.
   const makeUpdate=()=>{try{const config=require('./update-config.json');return require('./update-runtime.cjs').createUpdateRuntime(config,{workRoot:path.join(app.getPath('userData'),'verified-updates')});}catch{return null;}};

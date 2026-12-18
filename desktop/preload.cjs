@@ -7,7 +7,7 @@ if (process.isMainFrame) window.addEventListener('DOMContentLoaded', () => {
  update();
 });
 
-if (process.isMainFrame) contextBridge.exposeInMainWorld('cppLabFiles',{saveCopy:(name,code)=>ipcRenderer.invoke('cpplab:save-source-copy',name,code)});
+if (process.isMainFrame) contextBridge.exposeInMainWorld('cppLabFiles',{saveCopy:(name,code)=>ipcRenderer.invoke('cpplab:save-source-copy',name,code),saveArchive:(name,base64)=>ipcRenderer.invoke('cpplab:save-project-archive',name,base64)});
 
 if (process.isMainFrame && process.platform==='win32') contextBridge.exposeInMainWorld('cppLabNative',{
  status:()=>ipcRenderer.invoke('cpplab:native-status'),

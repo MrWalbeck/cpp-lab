@@ -22,7 +22,7 @@ const state=res=>JSON.parse(JSON.stringify(res));
 const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r;});return {promise,resolve};};
 
 async function createHost(dir,platform='win32'){
- const log={choices:[],runs:[],canceled:0,exposed:[],sent:[]};
+ const log={choices:[],saves:[],runs:[],canceled:0,exposed:[],sent:[]};
  const app=new EventEmitter();
  app.enableSandbox=()=>{log.sandbox=true;};
  app.whenReady=async()=>{};
@@ -33,7 +33,7 @@ async function createHost(dir,platform='win32'){
  const ipcMain=new EventEmitter();
  const registered=new Map();ipcMain.handle=(name,handler)=>registered.set(name,handler);
  const events=new EventEmitter();
- const choiceQueue=[];
+ const choiceQueue=[],saveQueue=[];
  let pending,window,avail=true,waitStatus;
  const runner={consoleAvailable:()=>waitStatus?.promise??Promise.resolve(avail),cancel(){log.canceled++;pending?.resolve(stopped);},run(source,input,standard,notify,mode){log.runs.push({source,input,standard,mode});notify({status:'running',engine:'windows-console'});pending=deferred();return pending.promise;}};
  const winReady=deferred();
@@ -49,7 +49,7 @@ async function createHost(dir,platform='win32'){
   log.options=options;
   return window;
  }
- const electron={app,BrowserWindow,ipcMain,session:{defaultSession:{setPermissionRequestHandler(){},setPermissionCheckHandler(){}}},protocol:{registerSchemesAsPrivileged(){},handle(){}},Menu:{setApplicationMenu(){}},dialog:{async showMessageBox(_win,options){log.choices.push(options);assert.ok(choiceQueue.length,'unplanned question');return {response:await choiceQueue.shift()};}}};
+ const electron={app,BrowserWindow,ipcMain,session:{defaultSession:{setPermissionRequestHandler(){},setPermissionCheckHandler(){}}},protocol:{registerSchemesAsPrivileged(){},handle(){}},Menu:{setApplicationMenu(){}},dialog:{async showSaveDialog(_win,options){log.saves.push(options);assert.ok(saveQueue.length,'unplanned save');return saveQueue.shift();},async showMessageBox(_win,options){log.choices.push(options);assert.ok(choiceQueue.length,'unplanned question');return {response:await choiceQueue.shift()};}}};
  const runtime={platform,resourcesPath:root,isMainFrame:true,argv:[]};
  vm.runInNewContext(mainSource,{require:name=>{
   if(name==='electron')return electron;
@@ -60,7 +60,7 @@ async function createHost(dir,platform='win32'){
   if(name==='node:path')return path;
   if(name==='node:url')return {};
   assert.fail(`unexpected import ${name}`);
- },__dirname:root,process:runtime,URL,console});
+ },__dirname:root,process:runtime,URL,Buffer,console});
  await winReady.promise;
  const origin=()=>({sender:window.webContents,senderFrame:window.webContents.mainFrame});
  const bridgeAPI={};
@@ -70,7 +70,7 @@ async function createHost(dir,platform='win32'){
  const emulatePreload=(isMainFrame)=>vm.runInNewContext(preloadSource,{require:()=>({contextBridge:bridge,ipcRenderer:renderer}),process:{...runtime,isMainFrame},window:{addEventListener(){}},console});
  emulatePreload(true);
  return {log,origin,window,app,runner,registered,invoke,bridgeAPI,ipcMain,events,emulatePreload,
-   answer(value){choiceQueue.push(value);},complete(value){pending.resolve(value);pending=undefined;},
+   save(value){saveQueue.push(value);},answer(value){choiceQueue.push(value);},complete(value){pending.resolve(value);pending=undefined;},
    setAvailability(value){avail=value;},pauseStatus(){waitStatus=deferred();return value=>{waitStatus.resolve(value);waitStatus=undefined;};}};
 }
 
@@ -119,5 +119,19 @@ await test('Windows host run path takes one request, targets its ticket, allows 
   assert.deepEqual(state(await canceled),unavailable);assert.equal(h.log.runs.length,1);
   assert.deepEqual(state(await api.setting(false)),isolated);
   assert.deepEqual(state(await api.run(12,source,'','c++17')),unavailable);assert.equal(h.log.runs.length,1);
+ }finally{await rm(user,{recursive:true,force:true});}
+});
+
+
+await test('Project ZIP Save As only writes exact bytes to the chosen path; Cancel and non-main callers write nothing',async()=>{
+ const user=await mkdtemp(path.join(tmpdir(),'cpplab-archive-ipc-'));
+ try{
+  const h=await createHost(user),api=h.bridgeAPI.cppLabFiles,zip=Buffer.alloc(22);zip.writeUInt32LE(0x06054b50);const blob=zip.toString('base64');
+  h.save({canceled:true});assert.equal(await api.saveArchive('Practice.zip',blob),false);await assert.rejects(stat(path.join(user,'Practice.zip')),e=>e.code==='ENOENT');
+  const target=path.join(user,'Chosen copy.zip');h.save({canceled:false,filePath:target});assert.equal(await api.saveArchive('Practice.zip',blob),true);assert.deepEqual(await readFile(target),zip);assert.equal(h.log.saves.at(-1).defaultPath,path.join(user,'Practice.zip'));
+  await assert.rejects(api.saveArchive('../Practice.zip',blob),/Invalid project ZIP/);
+  await assert.rejects(api.saveArchive('Practice.zip',Buffer.from('not a ZIP').toString('base64')),/Invalid project ZIP/);
+  await assert.rejects(h.invoke('cpplab:save-project-archive',{...h.origin(),senderFrame:{url:'cpplab://app/#/editor'}},'Practice.zip',blob),/Invalid project ZIP/);
+  assert.equal(h.log.saves.length,2);
  }finally{await rm(user,{recursive:true,force:true});}
 });

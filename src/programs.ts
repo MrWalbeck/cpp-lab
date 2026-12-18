@@ -2,7 +2,7 @@ import {program} from './content';
 export const MAX_PROGRAMS=100;
 export const MAX_CODE=200000;
 export const fileSuffix=/\.(cpp|cc|cxx|c|h|hh|hpp|hxx|txt)$/i;
-export type Program={id:string;name:string;code:string;input:string;folder:string;favorite:boolean;updated:number};
+export type Program={id:string;name:string;code:string;input:string;folder:string;folderId?:string;favorite:boolean;updated:number};
 export const templates={
   Blank:program(''),
   'Hello world':program('    cout << "Hello, C++!" << endl;'),

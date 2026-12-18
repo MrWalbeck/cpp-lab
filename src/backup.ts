@@ -10,6 +10,7 @@ export function parseBackup(text:string):Snapshot{
  if(raw?.appName!=='Cpp Lab'||raw.version!==1||typeof raw.exportedAt!=='string'||!Number.isFinite(new Date(raw.exportedAt).getTime()))throw new Error('Choose a Cpp Lab backup made from Backup & restore.');
  const data=normalizeState(raw.data);
  if(!Array.isArray(raw.data.programs)||raw.data.programs.length!==data.programs.length||data.programs.some((p,i)=>p.code!==raw.data.programs[i].code||p.input!==raw.data.programs[i].input))throw new Error('Some program content in this backup is missing or larger than Cpp Lab supports. Nothing was restored.');
+ if(raw.data.projectFolders!==undefined&&(!Array.isArray(raw.data.projectFolders)||JSON.stringify(raw.data.projectFolders.map((f:unknown)=>{if(!f||typeof f!=='object')return null;const n=f as Record<string,unknown>;return {id:n.id,name:n.name,parentId:n.parentId};}))!==JSON.stringify(data.projectFolders)||data.programs.some((p,i)=>(p.folderId??null)!==(raw.data.programs[i].folderId??null))))throw new Error('The project folder structure is invalid. Nothing was restored.');
  return {...raw,data};
 }
 const dbName='cpp-lab-backups', storeName='snapshots', autoPrefix='auto:';

@@ -38,3 +38,20 @@ export async function saveLocalCopy(name:string,code:string){
  }
  await exportFile(name,code);return false;
 }
+
+export async function exportProjectArchive(name:string,parts:BlobPart[]){
+ const body=new Blob(parts,{type:'application/zip'});
+ if(!/^[^./\\<>:"|?*\u0000-\u001f][^/\\<>:"|?*\u0000-\u001f]{0,79}\.zip$/i.test(name)||body.size>8*1024*1024)throw Error('This project cannot be exported as one ZIP.');
+ const desktop=(window as Window&{cppLabFiles?:{saveArchive?(name:string,base64:string):Promise<boolean>}}).cppLabFiles;
+ if(Capacitor.isNativePlatform()||desktop?.saveArchive){
+  const base64=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(reader.error);reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.readAsDataURL(body);});
+  if(Capacitor.getPlatform()==='android'){
+   const {registerPlugin}=await import('@capacitor/core');
+   const files=registerPlugin<{saveArchive(options:{name:string;base64:string}):Promise<{saved:boolean}>}>('LocalCodeFiles');
+   return (await files.saveArchive({name,base64})).saved;
+  }
+  if(!desktop?.saveArchive)throw Error('Save ZIP is not available on this device.');
+  return desktop.saveArchive(name,base64);
+ }
+ downloadBlob(name,body);return true;
+}
