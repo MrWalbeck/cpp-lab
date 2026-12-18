@@ -130,3 +130,10 @@ a:focus-visible,button:focus-visible,select:focus-visible,.lab-filter-panel summ
 .workspace .editor-surface .cm-diagnostic-warning{border-left-color:var(--editor-warning-mark)}
 .workspace .editor-surface .cm-lintRange-error{text-decoration-color:var(--editor-error-mark)}
 .editor-surface .cm-panel.cm-panel-lint [name=close]{font-size:16px;color:var(--text);padding:0 5px}
+
+.workspace .editor-surface .cm-panel.cm-panel-lint ul{max-height:min(170px,34vh)}
+.cpp-diagnostic-message .editor-diagnostic-action{display:block;margin:4px 0}
+.editor-diagnostic-action{min-height:32px;padding:4px 9px;border-radius:7px;border:1px solid var(--work-line);background:var(--work-well,var(--surface));color:var(--text);font:inherit;font-size:12px;cursor:pointer}
+.editor-diagnostic-action:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}.editor-diagnostic-action:disabled{opacity:.62;cursor:default}
+.diagnostic-jump-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;background:var(--hero-a);border-radius:7px;padding:6px 8px}.diagnostic-jump-row p{flex:1 0 min(100%,210px);margin:0}.diagnostic-jump-row p strong{color:var(--accent-text);margin-right:3px}
+@media(pointer:coarse){.editor-diagnostic-action{min-height:44px}}

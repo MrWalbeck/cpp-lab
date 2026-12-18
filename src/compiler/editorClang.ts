@@ -1,7 +1,7 @@
 import {EditorView} from '@codemirror/view';
 import {type CompletionContext, type CompletionResult} from '@codemirror/autocomplete';
 import {parseCppDiagnostics} from './explainDiagnostics';
-import type {Diagnostic} from '@codemirror/lint';
+import {closeLintPanel,forceLinting,forEachDiagnostic,type Diagnostic} from '@codemirror/lint';
 import type {Standard} from './protocol';
 import type {createRunner} from './runner';
 const enc=new TextEncoder();
@@ -18,8 +18,25 @@ export async function diagnostics(view:EditorView,runner:ReturnType<typeof creat
     const at=start===row.text.length&&start>0?start-([...row.text].at(-1)?.length??1):start;
     const mark=[...row.text.slice(at)][0]?.length??0;
     const width=/^\w+/.exec(row.text.slice(at))?.[0].length??mark;
-    return [{from:row.from+at,to:row.from+at+width,severity,message,source:'Clang',
-      renderMessage(){const root=document.createElement('span');root.className='cpp-diagnostic-message';root.append(message);if(message!==raw){const detail=document.createElement('details');const heading=document.createElement('summary');heading.textContent='Compiler details';const text=document.createElement('code');text.textContent=raw;detail.append(heading,text);root.append(detail);}return root;}}];
+    const diagnostic:Diagnostic={from:row.from+at,to:row.from+at+width,severity,message,source:'Clang',
+      renderMessage(editor){
+        const root=document.createElement('span');root.className='cpp-diagnostic-message';root.append(message);
+        if(message!==raw){const detail=document.createElement('details');const heading=document.createElement('summary');heading.textContent='Compiler details';const text=document.createElement('code');text.textContent=raw;detail.append(heading,text);root.append(detail);}
+        const action=document.createElement('button');action.type='button';action.className='editor-diagnostic-action';action.textContent=severity==='error'?'Go to error':'Go to warning';
+        // The editor's lint panel handles Enter itself. Leave native button activation intact.
+        action.onkeydown=event=>{if(event.key==='Enter'||event.key===' ')event.stopPropagation();};
+        action.onclick=event=>{
+          event.stopPropagation();let mapped:number|undefined;
+          forEachDiagnostic(editor.state,(d,from)=>{if(d===diagnostic)mapped=from;});
+          if(mapped===undefined)return;
+          const now=editor.state.doc.lineAt(mapped);
+          if(now.text!==row.text){action.setAttribute('aria-busy','true');action.textContent='Rechecking this line…';forceLinting(editor);return;}
+          const target=Math.min(now.to,now.from+start);
+          closeLintPanel(editor);editor.dispatch({selection:{anchor:target},effects:EditorView.scrollIntoView(target,{y:'center'})});editor.focus();
+        };
+        root.append(action);return root;
+      }};
+    return [diagnostic];
   });
 }
 export async function clangMemberCompletions(ctx:CompletionContext,runner:ReturnType<typeof createRunner>,standard:Standard):Promise<CompletionResult|null>{

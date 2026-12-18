@@ -23,7 +23,7 @@ for(const theme of ['dark','light'])test(`offline inline ${theme} diagnostics ar
  assert.ok(contrast(palette.ink,palette.paper)>=4.5,JSON.stringify(palette));assert.ok(contrast(palette.border,palette.paper)>=3,JSON.stringify(palette));
  console.log(`${theme}: text contrast ${contrast(palette.ink,palette.paper).toFixed(2)}:1; error accent ${contrast(palette.border,palette.paper).toFixed(2)}:1`);
  await page.screenshot({path:shots+`/Inline-error-${theme}.png`});
- await page.getByText('Compiler details',{exact:true}).first().click();await page.getByText(/expected ';'/).first().waitFor();assert.deepEqual(off,[]);
+ await page.getByText('Compiler details',{exact:true}).first().click();await page.getByText(/expected ';'/).first().waitFor();const go=selected.getByRole('button',{name:'Go to error',exact:true});if(theme==='dark')await go.click();else{await go.focus();await page.keyboard.press('Enter');}await page.locator('.cm-panel-lint').waitFor({state:'hidden'});await page.getByText('Ln 2, Col 18',{exact:true}).waitFor();assert.equal(await code.evaluate(e=>document.activeElement===e),true);assert.deepEqual(off,[]);
 });
 
 test('phone tabs keep independent drafts and expose format, paired punctuation, font and theme',async t=>{
