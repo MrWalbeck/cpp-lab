@@ -3,22 +3,22 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/MrWalbeck/cpp-lab/releases/tag/v0.1.7"><img src="docs/showcase/badge-latest.svg" alt="Latest release: v0.1.7"></a>
-  <a href="https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.7/cpp-lab-android.apk"><img src="docs/showcase/badge-android.svg" alt="Android 7.0 or later"></a>
-  <a href="https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.7/cpp-lab-windows-x64-setup.exe"><img src="docs/showcase/badge-windows.svg" alt="Windows x64"></a>
+  <a href="https://github.com/MrWalbeck/cpp-lab/releases/tag/v0.1.8"><img src="docs/showcase/badge-latest.svg" alt="Latest release: v0.1.8"></a>
+  <a href="https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.8/cpp-lab-android.apk"><img src="docs/showcase/badge-android.svg" alt="Android 7.0 or later"></a>
+  <a href="https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.8/cpp-lab-windows-x64-setup.exe"><img src="docs/showcase/badge-windows.svg" alt="Windows x64"></a>
 </p>
 
 # Cpp Lab
 
 **An offline C++ workspace for learning a concept, writing a program, and seeing it run.** Built for Android and Windows x64. Free, ad-free, and no account required.
 
-**[Get v0.1.7](https://github.com/MrWalbeck/cpp-lab/releases/tag/v0.1.7)** · [Install](#install) · [Watch the demo](#see-it-run) · [Tested and untested](#testing-and-limits)
+**[Get v0.1.8](https://github.com/MrWalbeck/cpp-lab/releases/tag/v0.1.8)** · [Install](#install) · [Watch the demo](#see-it-run) · [Tested and untested](#testing-and-limits)
 
 ## Learn, practice, and run
 
 | Learn | Practice | Build |
 | --- | --- | --- |
-| **54 lessons** and a searchable Guidebook with **27 runnable C++ examples**. | **324 practice questions** and **199 numbered course labs** with sample runs and separate submission checks. | Compile offline with bundled **Clang and libc++**, get suggestions as you type, and run code with input in the terminal. |
+| **40 lessons** and a searchable Guidebook with **26 runnable C++ examples**. | **265 practice questions** and **199 numbered course labs** with sample runs and separate submission checks. | Compile offline with bundled **Clang and libc++**, get suggestions as you type, and run code with input in the terminal. |
 
 <p align="center">
   <img src="docs/showcase/mobile-labs.png" alt="Course labs showing 199 problems and difficulty filters" width="31%">
@@ -28,11 +28,13 @@
 
 C++17 is selected by default. You can also choose C++20 or C++23. Your programs, progress, notes, and bookmarks stay on your device. Export a private backup if you want to keep them before an update or reinstall.
 
-**New in v0.1.7:** Open **Practice → Class diagrams → Project files** to map a C++ source folder offline. Read headers and source files together, follow cross-file relationships, and see each type's file and line. There is no fixed type count. Large maps can be filtered by file. [How it works](docs/DIAGRAMS.md).
+**Class diagrams:** Open **Practice → Class diagrams → Project files** to map a C++ source folder offline. Read headers and source files together, follow cross-file relationships, and see each type's file and line. There is no fixed type count. Large maps can be filtered by file. [How it works](docs/DIAGRAMS.md).
 
 <p align="center">
   <img src="docs/showcase/project-diagram-v017.png" alt="Cpp Lab v0.1.7 class diagram showing a C++ project with 64 types and relationships between headers" width="1000">
 </p>
+
+**Optional Workspace:** In Editor, choose **Workspace → Create Workspace** to make an empty project folder. Keep nested source files together, save one file as a copy, or export the selected folder as a ZIP. The ordinary Editor and existing drafts are still available without creating a workspace. Run compiles the active source file, not the whole folder.
 
 ## See it run
 
@@ -53,46 +55,48 @@ Captured from the v0.1.4 Windows Setup running under Wine.
 
 ## Install
 
-Both installers are under **Assets** in the [same v0.1.7 release](https://github.com/MrWalbeck/cpp-lab/releases/tag/v0.1.7). Use the APK or EXE, not GitHub's automatically generated source ZIP or TAR.
+Both installers are under **Assets** in the [same v0.1.8 release](https://github.com/MrWalbeck/cpp-lab/releases/tag/v0.1.8). Use the APK or EXE, not GitHub's automatically generated source ZIP or TAR.
 
 ### Android 7.0 or later
 
-1. [Download the APK](https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.7/cpp-lab-android.apk) on your Android device.
+1. [Download the APK](https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.8/cpp-lab-android.apk) on your Android device.
 2. Open it. If Android asks, allow installs from your browser or file manager. You can turn that permission back off after installation.
 3. Open Cpp Lab. Before updating, you can back up your work under **Profile → Backup and restore → Export backup**.
 
-This APK is debug-signed and is not a Play Store build. It uses the same Android signing certificate as v0.1.6.
+This APK is debug-signed and is not a Play Store build. It uses the same Android signing certificate as v0.1.7. Install the update over the existing app rather than uninstalling it.
 
 ### Windows x64
 
-1. [Download the Setup EXE](https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.7/cpp-lab-windows-x64-setup.exe) on your PC.
+1. [Download the Setup EXE](https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.8/cpp-lab-windows-x64-setup.exe) on your PC.
 2. Run Setup if you trust the download. It is unsigned, so Windows may warn about the publisher. Don't disable SmartScreen to install it.
 3. Open **Cpp Lab** from the Start menu. Choose **In-app terminal** if asked where to run programs, or select it in Settings.
 
 ## Updating
 
-If you are using v0.1.4 or earlier, install v0.1.7 manually. If you already have v0.1.5 or v0.1.6, open **Profile → Updates → Check for updates** to get v0.1.7. Automatic checks run when you open the app, at most once every 12 hours, and can be turned off. Cpp Lab never downloads or installs updates on its own. No checks run when the app is closed.
+If you are using v0.1.4 or earlier, install v0.1.8 manually. If you already have v0.1.5 through v0.1.7, open **Profile → Updates → Check for updates** to get v0.1.8. Automatic checks run when you open the app, at most once every 12 hours, and can be turned off. Cpp Lab never downloads or installs updates on its own. No checks run when the app is closed.
 
 A newer signed release shows its notes and a download button. After verification, Android opens its installer for you to review. On Windows, open the verified Setup when you are ready. Lessons, labs, the editor and compiler still work offline if a check fails. The signed manifest under **Assets** is update metadata, not an installer.
 
 ## Testing and limits
 
-- **Android:** The v0.1.7 APK passed package checks and the project diagram was tested in phone-size Chromium. The Android folder picker and actual installation were not tested on a physical phone. Older Android WebViews may ask for input before the run instead of prompting while it runs.
-- **Windows:** The v0.1.7 Setup archive was checked and the project diagram was tested in desktop Chromium. This release has not been installed on a physical Windows device in testing. A v0.1.5 QA build was tested under Wine. An earlier Wine check found that launching the Windows console from the app could crash the window. Choose **In-app terminal**. The native-console handoff, updater Setup handoff, SmartScreen, and CPU-limit timing are unverified on real Windows 10/11.
+- **Android:** The v0.1.8 APK passed package and signing checks. The Editor, Project Explorer and ZIP contents were tested in phone-size Chromium. Updating on a physical Android phone and saving ZIP files through the native file picker have not been tested. Older Android WebViews may ask for input before a run.
+- **Windows:** An isolated Wine test verified that Setup upgrades v0.1.7 in place, cleans old app files and stale update downloads, and preserves drafts, progress, settings and backups. The optional native console was tested with a simulated host. This release has not been installed on a physical Windows PC in testing; native console behavior, SmartScreen and CPU-limit timing on real Windows 10/11 remain unverified.
 - **Compiler:** Support for individual C++20/23 library features may vary.
 
 ## Checksums
 
-| v0.1.7 asset | Bytes | SHA-256 |
+| v0.1.8 asset | Bytes | SHA-256 |
 | --- | ---: | --- |
-| [Android APK](https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.7/cpp-lab-android.apk) | 77,113,765 | `6ab0e416c8b29668cdd3c148ee6de6616a2c58fd91f603a94a32ce766afcc3bd` |
-| [Windows x64 Setup](https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.7/cpp-lab-windows-x64-setup.exe) | 303,249,680 | `f49f075673e667ce00aac9fc86256187e074a5afd505fd1b65cadb71f2721e5e` |
+| [Android APK](https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.8/cpp-lab-android.apk) | 70,011,247 | `2d2387d2d660905ff32174e178177554b91a3eb74115b4103328ec1405bfecc5` |
+| [Windows x64 Setup](https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.8/cpp-lab-windows-x64-setup.exe) | 303,381,304 | `3217dbcfb8c882ffb70eb15de3a4ccf08f8e11830656dd032cc2381492c5f7dd` |
 
 <details>
 <summary>Checksums for earlier releases</summary>
 
 | Release or asset | Bytes | SHA-256 |
 | --- | ---: | --- |
+| [v0.1.7 Android APK](https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.7/cpp-lab-android.apk) | 77,113,765 | `6ab0e416c8b29668cdd3c148ee6de6616a2c58fd91f603a94a32ce766afcc3bd` |
+| [v0.1.7 Windows Setup](https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.7/cpp-lab-windows-x64-setup.exe) | 303,249,680 | `f49f075673e667ce00aac9fc86256187e074a5afd505fd1b65cadb71f2721e5e` |
 | [v0.1.6 Android APK](https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.6/cpp-lab-android.apk) | 77,109,333 | `5fde8be963bbfcca2d9e3699a27895fb2949e2e45ee14f29b5b1821483763170` |
 | [v0.1.6 Windows Setup](https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.6/cpp-lab-windows-x64-setup.exe) | 303,245,404 | `7a0940210415769546072b049aa210e327c3c3528ce9993e78d408c688c9a825` |
 | [v0.1.5 Android APK](https://github.com/MrWalbeck/cpp-lab/releases/download/v0.1.5/cpp-lab-android.apk) | 77,243,266 | `7f6f917c129af730fb8405d0160270e8623407df9c171cbc46d261f1e17f2985` |
@@ -115,7 +119,7 @@ Use Node.js 22, npm and Python 3. `npm ci` installs the dependencies. `npm run d
 - `desktop/` contains the Electron window, Windows Setup and native console source. See [compiler and packaging notes](docs/COMPILER.md).
 - `scripts/` and `tests/` contain build and test workflows. See [Contributing](CONTRIBUTING.md) and [release updates](docs/UPDATES.md).
 
-The [v0.1.7 tag](https://github.com/MrWalbeck/cpp-lab/releases/tag/v0.1.7) points to the source used to build its installers. Tags through v0.1.5 preserve their original release history and do not contain the full public source tree. Official packages use release credentials that are not part of the repository. Local builds do not enable the official updater unless configured with a trusted public key.
+The [v0.1.8 tag](https://github.com/MrWalbeck/cpp-lab/releases/tag/v0.1.8) points to the source used to build its installers. Tags through v0.1.5 preserve their original release history and do not contain the full public source tree. Official packages use release credentials that are not part of the repository. Local builds do not enable the official updater unless configured with a trusted public key.
 
 ## Credits
 
