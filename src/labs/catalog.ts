@@ -24,7 +24,7 @@ const exactTags:Partial<Record<string,string[]>>={
  'array-reverse':['Two Pointers'],'array-reverse-function':['Two Pointers'],'pointer-reverse-eight':['Array','Two Pointers'],
  'array-linear-function':['Linear Search','Functions'],'search-array':['Linear Search'],'pointer-search-ten':['Array','Linear Search'],
  'bubble-four':['Sorting'],'array-bubble-function':['Sorting','Functions'],'record-sort-marks':['Array','Sorting'],
- 'frequency-map':['Hash Map'],'unique-marks':['Counting'],'pointer-out-extrema':['Array','Functions'],
+ 'frequency-map':['Counting'],'unique-marks':['Counting'],'pointer-out-extrema':['Array','Functions'],
  'lecture-reverse-columns':['Matrix'],'lecture-scale-cube':['Multidimensional Array'],'matrix-row-sum':['Matrix'],
  'class-dynamic-array':['Array','Pointers'],'record-dynamic-roster':['Array','Pointers'],
  'class-calc-overloads':['Overloading','Math'],'ctor-counter-lifetime':['Destructor'],

@@ -8,9 +8,9 @@ export const templates={
   'Hello world':program('    cout << "Hello, C++!" << endl;'),
   'Input and output':program('    int number = 0;\n    cin >> number;\n    cout << number << endl;'),
   'For loop':program('    for (int i = 1; i <= 5; i++) {\n        cout << i << endl;\n    }'),
+  Array:program('    int values[3] = {2, 4, 6};\n    for (int i = 0; i < 3; i++) cout << values[i] << endl;'),
   Function:program('    cout << square(4) << endl;').replace('int main()', 'int square(int n) {\n    return n * n;\n}\n\nint main()'),
   Class:program('    Student student(80);\n    cout << student.getMark() << endl;').replace('int main()', 'class Student {\nprivate:\n    int mark;\npublic:\n    Student(int value) : mark(value) {}\n    int getMark() const { return mark; }\n};\n\nint main()'),
-  Vector:program('    vector<int> values = {2, 4, 6};\n    for (int n : values) cout << n << endl;').replace('using namespace std;', '#include <vector>\nusing namespace std;'),
 };
 export function normalizeFilename(value:string){const input=value.trim().normalize('NFC');const name=fileSuffix.test(input)?input:input+'.cpp';return !input||name.length>80||/[/\\<>:"|?*\u0000-\u001f]/.test(name)||/^\.+/.test(name)||/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name)?null:name;}
 export function createProgram(name:string,code:string,folder='',input=''):Program{

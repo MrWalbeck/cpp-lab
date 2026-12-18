@@ -1,4 +1,4 @@
-export const guideGroups=['Basics and input','Decisions and loops','Functions','Arrays and vectors','Pointers','Structs and classes','Common errors'] as const;
+export const guideGroups=['Basics and input','Decisions and loops','Functions','Arrays','Pointers','Structs and classes','Common errors'] as const;
 export type GuideGroup=typeof guideGroups[number];
 export type GuideEntry={id:string;group:GuideGroup;title:string;summary:string;syntax:string;tip:string;source:string;output:string;input?:string;terms:string};
 const example=(body:string,headers:string[]=[],before='')=>['#include <iostream>',...headers.map(x=>`#include <${x}>`),'using namespace std;','',...(before?[before,'']:[]),'int main() {',...body.split('\n').map(line=>'    '+line),'}',''].join('\n');
@@ -26,7 +26,7 @@ export const guidebook:GuideEntry[]=[
  entry('if-else','Decisions and loops','Choose with if and else','Run one block when a condition is true and another when it is false.','if (condition) {\n    // true\n} else {\n    // false\n}',
   'Use == for comparison and = for assignment. Add an else if branch when you have another condition to test.',
   'int score = 72;\nif (score >= 50) {\n    cout << "Pass\\n";\n} else {\n    cout << "Try again\\n";\n}','Pass',{terms:'condition branch if else else if boolean comparison'}),
- entry('switch','Decisions and loops','Match fixed values with switch','Pick a case based on an integer, character, or enum value.','switch (choice) {\ncase 1: /* work */ break;\ndefault: /* other values */ break;\n}',
+ entry('switch','Decisions and loops','Match fixed values with switch','Pick a case based on an integer or character value.','switch (choice) {\ncase 1: /* work */ break;\ndefault: /* other values */ break;\n}',
   'Use break to stop after a case. C++ does not switch directly on a string.',
   'int choice = 2;\nswitch (choice) {\ncase 1: cout << "One\\n"; break;\ncase 2: cout << "Two\\n"; break;\ndefault: cout << "Other\\n"; break;\n}','Two',{terms:'switch case enum break default menu'}),
  entry('for-loop','Decisions and loops','Count with a for loop','Keep the start, condition and update in one line.','for (int i = 0; i < limit; ++i) {\n    // repeat\n}',
@@ -50,15 +50,12 @@ export const guidebook:GuideEntry[]=[
  entry('scope','Functions','Keep track of variable scope','A variable declared in a block is available from its declaration to the end of the block.','{\n    int inside = 4;\n    // inside can be used here\n}',
   'A parameter is local to its function. If you need a value after an if or loop block, declare it before that block.',
   'int result = 0;\nif (true) {\n    int inside = 4;\n    result = inside * 2;\n}\ncout << result << "\\n";','8',{terms:'local global scope block braces undeclared identifier shadow'}),
- entry('arrays','Arrays and vectors','Store fixed-size values in an array','An array holds a fixed number of elements of one type.','int values[3] = {2, 4, 6};\nint first = values[0];',
+ entry('arrays','Arrays','Store fixed-size values in an array','An array holds a fixed number of elements of one type.','int values[3] = {2, 4, 6};\nint first = values[0];',
   'Indexes start at 0. An array of three elements has valid indexes 0, 1 and 2. Writing outside the bounds is unsafe.',
   'int values[3] = {2, 4, 6};\nfor (int i = 0; i < 3; ++i) {\n    cout << values[i] << "\\n";\n}','2\n4\n6',{terms:'array index fixed size zero based bounds bracket'}),
- entry('matrix','Arrays and vectors','Use a two-dimensional array','Use one index for the row and one for the column.','int grid[2][2] = {{1, 2}, {3, 4}};\nint value = grid[1][0];',
+ entry('matrix','Arrays','Use a two-dimensional array','Use one index for the row and one for the column.','int grid[2][2] = {{1, 2}, {3, 4}};\nint value = grid[1][0];',
   'grid[1][0] means the second row and first column, because both indexes start at zero.',
   'int grid[2][2] = {{1, 2}, {3, 4}};\ncout << grid[1][0] << "\\n";','3',{terms:'matrix two-dimensional multidimensional 2d row column'}),
- entry('vectors','Arrays and vectors','Grow a vector','A vector holds elements of one type and can change size.','vector<int> values = {2, 4};\nvalues.push_back(6);',
-  'Include <vector>. push_back adds at the end. size() gives the number of elements, not the last index.',
-  'vector<int> values = {2, 4};\nvalues.push_back(6);\nfor (int value : values) {\n    cout << value << "\\n";\n}','2\n4\n6',{headers:['vector'],terms:'vector push_back range based loop foreach resize dynamic container std::vector'}),
  entry('pointers','Pointers','Get an address and use a pointer','& takes an address. * reads or writes the value a pointer points to.','int* ptr = &number;\n*ptr = 10;',
   'The * in int* is part of the pointer type. The * in *ptr dereferences an existing pointer.',
   'int number = 3;\nint* ptr = &number;\n*ptr = 10;\ncout << number << "\\n";','10',{terms:'pointer memory address dereference int* ampersand asterisk'}),
@@ -77,15 +74,15 @@ export const guidebook:GuideEntry[]=[
  entry('undeclared-name','Common errors','Fix an undeclared name','The compiler cannot see a declaration for the name you used.','int total = 0;\ncout << total << "\\n";',
   'Check capitalization, spelling, scope and declaration order. For a standard-library name, check the header and std namespace too.',
   'int total = 0;\ntotal += 6;\ncout << total << "\\n";','6',{terms:'compiler error undeclared identifier not declared scope variable typo'}),
- entry('header-namespace','Common errors','Include the right header','Standard-library types and functions need the appropriate header.','#include <vector>\nstd::vector<int> numbers {2, 4};',
-  'Include what you use. Do not rely on a header such as <iostream> pulling in unrelated headers by chance.',
-  'std::vector<int> numbers {2, 4};\ncout << numbers.size() << "\\n";','2',{headers:['vector'],terms:'header namespace include std scope library not a member vector iostream'}),
+ entry('header-namespace','Common errors','Include the right header','Use the header where a standard function is declared.','#include <cmath>\ncout << sqrt(25);',
+  'Use <cmath> for sqrt. Use <iostream> for cin and cout.',
+  'cout << sqrt(25) << "\\n";','5',{headers:['cmath'],terms:'header namespace include sqrt cmath iostream'}),
  entry('assignment-comparison','Common errors','Use == when comparing','= changes a value; == checks whether two values are equal.','if (number == 3) {\n    cout << "Three";\n}',
   'An assignment inside an if can compile and still be wrong. For comparisons, look for two equals signs.',
   'int number = 3;\nif (number == 3) {\n    cout << "Three\\n";\n}','Three',{terms:'assignment comparison equals equality if wrong condition logic error'}),
  entry('index-bounds','Common errors','Avoid reading past the last element','With n elements, the last valid index is n - 1.','for (int i = 0; i < n; ++i) {\n    // use values[i]\n}',
   'Using i <= n takes one extra step. When you do not need an index, a range-based for loop is often simpler.',
-  'int values[] = {4, 5};\nfor (int value : values) {\n    cout << value << "\\n";\n}','4\n5',{terms:'bounds off by one off-by-one index out of range array vector runtime bug'}),
+  'int values[] = {4, 5};\nfor (int i = 0; i < 2; ++i) {\n    cout << values[i] << "\\n";\n}','4\n5',{terms:'bounds off by one off-by-one index out of range array runtime bug'}),
 ];
 
 export const guideSearchText=(item:GuideEntry)=>`${item.title} ${item.group} ${item.summary} ${item.syntax} ${item.tip} ${item.terms}`.toLowerCase();

@@ -7,6 +7,7 @@ from hashlib import sha256
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import urllib.request
 import zipfile
 
@@ -71,7 +72,7 @@ resources = out / 'resources'
 (resources / 'default_app.asar').unlink(missing_ok=True)
 app = resources / 'app'
 app.mkdir()
-for filename in ('main.cjs','preload.cjs','native-runner.cjs','update-runtime.cjs','package.json'):
+for filename in ('main.cjs','preload.cjs','native-runner.cjs','update-runtime.cjs','windows-maintenance.cjs','package.json'):
     shutil.copy2(root / 'desktop' / filename, app / filename)
 for filename in ('LICENSE','README.md'):
     shutil.copy2(root / filename, out / ('CPP-LAB-' + filename))
@@ -85,6 +86,11 @@ if args.platform == 'win32' and os.environ.get('VITE_CPP_LAB_ENABLE_UPDATES') ==
     (app / 'update-config.json').write_text(json.dumps({'repo': configured_repo, 'installedVersion': configured_version, 'publicKey': key}), encoding='utf-8')
 if args.platform == 'win32':
     (out / 'electron.exe').replace(out / 'Cpp Lab.exe')
+    brand = root / 'desktop/installer/icons'
+    for ext in ('ico', 'png'):
+        shutil.copy2(brand / ('icon.' + ext), app / ('cpp-lab.' + ext))
+    subprocess.run([sys.executable, str(root / 'scripts/stamp-windows-icon.py'), str(out / 'Cpp Lab.exe'), str(brand / 'icon.ico')], check=True)
+    subprocess.run([sys.executable, str(root / 'scripts/record-windows-assets.py'), str(app)], check=True)
 if args.native_preview:
     kit = cache / 'toolchains'
     win_name = 'llvm-mingw-20261215-ucrt-x86_64'

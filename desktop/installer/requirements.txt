@@ -1,0 +1,2 @@
+# Resource-only Windows application icon stamping. Required for Windows packaging.
+lief==0.17.6

@@ -11,5 +11,5 @@ const loopLessons:Lesson[] = [
 ];
 export const developer = 'Syed Rameez Haider Rizvi';
 
-export const chapters = ['Basics','Control flow','Loops','Functions','Arrays and strings','Pointers and references','Structs and enums','Classes and objects','Object-oriented programming','STL and beyond'];
+export const chapters = ['Basics','Control flow','Loops','Functions','Arrays and strings','Pointers and references','Structures','Classes and objects'];
 export const lessons:Lesson[] = [...loopLessons,...additionalLessons].sort((a,b)=>a.chapter-b.chapter);

@@ -16,16 +16,7 @@ const tracePuzzles=puzzles.map(p=>{const answer=answers[p.id as keyof typeof ans
 type BlankRule={pattern:RegExp;token:string;wrong:[string,string];hint:string;why:string};
 const rule=(pattern:RegExp,token:string,w1:string,w2:string,hint:string,why:string):BlankRule=>({pattern,token,wrong:[w1,w2],hint,why});
 const blankRules:BlankRule[]=[
- rule(/enum class /,'enum','using','return','Find the declaration that groups named values.','enum class defines a group of scoped enumerators.'),
- rule(/virtual [^\n]+/,'virtual','static','namespace','This function is part of a base class interface.','virtual allows dynamic dispatch through a base reference or pointer.'),
- rule(/override\s*\{/,'override','using','private','Look for a function replacing a base-class implementation.','override asks the compiler to verify that a method overrides a virtual base method.'),
- rule(/#include <vector>/,'vector','cstdlib','iomanip','The program uses a sequence that can grow.','The vector header declares std::vector.'),
- rule(/#include <sstream>/,'sstream','iomanip','ctime','Look for the header for a stream backed by a string.','The sstream header declares istringstream.'),
- rule(/#include <memory>/,'memory','cwchar','iomanip','Find the library for smart pointers.','The memory header declares make_unique and unique_ptr.'),
- rule(/\bmake_unique</,'make_unique','delete','static_cast','The expression creates a new object with one owner.','make_unique creates an object and returns its owning pointer.'),
- rule(/\bcatch \(/,'catch','case','else','This keyword introduces an exception handler.','A matching catch block handles the thrown value.'),
- rule(/\bthrow [^\n]+/,'throw','break','continue','The keyword signals an exception and leaves the current flow.','throw creates or relays an exception.'),
- rule(/\bstatic int /,'static','return','throw','The data member is shared by all objects of a class.','static declares a class-level field.'),
+ rule(/\bstatic int /,'static','return','public','The data member is shared by all objects of a class.','static declares a class-level field.'),
  rule(/\bprivate:/,'private','const','friend','This access specifier keeps fields behind the public interface.','private restricts access from ordinary outside code.'),
  rule(/\bstruct [A-Z]/,'struct','else','bool','This starts a grouping of fields with public access by default.','struct defines a class type whose members default to public.'),
  rule(/\bclass [A-Z]/,'class','using','namespace','This definition gives objects a type with fields and methods.','class begins a class definition.'),
@@ -56,12 +47,9 @@ const orderedData:[number,string,string[],string][]=[
  [6,'Safely read the value at an optional pointer.',['Receive the pointer.','Check that it is not null.','Access the pointed-to value.'],'Dereference only after confirming the pointer represents an object.'],
  [7,'Create and use a struct record.',['Define the fields in the struct type.','Create an object and assign its fields.','Print a value using a field name.'],'You need a type before creating its object and valid values before reading its fields.'],
  [8,'Create a Student object and set its mark.',['Construct the Student.','Call its setter with the new mark.','Call its getter to read the resulting mark.'],'The object needs to exist before methods can be called.'],
- [9,'Call a required behavior through a base reference.',['Construct the concrete derived object.','Bind the base reference to that object.','Call the overridden method through the reference.'],'The reference must refer to the constructed object before dispatch.'],
- [10,'Sort and print values from a vector.',['Fill the vector.','Sort the range from begin to end.','Print the ordered values.'],'The input must exist before sorting, and the result is ordered only after sorting.'],
- [10,'Use find without reading the end iterator.',['Run find on the range.','Check whether the returned iterator equals end.','Read the item only if it was found.'],'The result might mean not found; check before dereferencing.'],
  [3,'Trace one pass of a while loop.',['Check the loop condition.','Execute the body if the condition is true.','Go back to the condition.'],'A while loop checks before running each pass.'],
 ];
-const orders=orderedData.map(([chapter,prompt,lines,why],i)=>{const variants=[[0,1,2],[1,0,2],[0,2,1],[2,1,0]].map(seq=>seq.map(j=>String(j+1)).join(' → '));return question({id:'order-'+i,chapter,mode:'order',prompt,code:lines.map((x,i)=>`${i+1}. ${x}`).join('\n'),choices:variants,answer:variants[0],why,hints:['Choose the sequence that puts the numbered steps in the correct order.','Look for which values or objects must exist before the next action can use them.'],difficulty:'Medium'});});
+const orders=orderedData.map(([chapter,prompt,lines,why],i)=>{if(i===8)i=11;const variants=[[0,1,2],[1,0,2],[0,2,1],[2,1,0]].map(seq=>seq.map(j=>String(j+1)).join(' → '));return question({id:'order-'+i,chapter,mode:'order',prompt,code:lines.map((x,i)=>`${i+1}. ${x}`).join('\n'),choices:variants,answer:variants[0],why,hints:['Choose the sequence that puts the numbered steps in the correct order.','Look for which values or objects must exist before the next action can use them.'],difficulty:'Medium'});});
 // Hide the authored sequence of the numbered steps while preserving their answer mapping.
 const reordered=orders.map(q=>{const lines=q.code!.split('\n').map(x=>x.slice(3));const mapping=stableShuffle([0,1,2],q.id+'-lines');const rank=(old:number)=>mapping.indexOf(old-1)+1;const translate=(x:string)=>x.split(' → ').map(n=>rank(Number(n))).join(' → ');return {...q,code:mapping.map((n,i)=>`${i+1}. ${lines[n]}`).join('\n'),choices:q.choices.map(translate),answer:translate(q.answer)};});
 export const questionBank=[...simple,...lectureTraces,...tracePuzzles,...fill,...bug,...reordered];

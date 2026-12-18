@@ -22,7 +22,7 @@ export default function Labs({data,update}:Props){
  const latest=useRef({data,update});latest.current={data,update};
  const solved=useMemo(()=>new Set(data.stats.solved),[data.stats.solved]);
  const attempts=useMemo(()=>new Set(data.stats.labAttempts),[data.stats.labAttempts]);
- if(!lab)return <LabList key={search.get('track')??'course'} challenge={search.get('track')==='challenge'} solved={solved} attempts={attempts}/>;
+ if(!lab)return <LabList key="course" challenge={false} solved={solved} attempts={attempts}/>;
  function track(solvedNow:boolean){
   const {data,update}=latest.current,current=data.stats,id=lab!.id;
   const labAttempts=current.labAttempts.includes(id)?current.labAttempts:[...current.labAttempts,id];

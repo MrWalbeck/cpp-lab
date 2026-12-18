@@ -27,11 +27,11 @@ const edgeCount=(page,kind)=>page.locator(`path[data-relationship="${kind}"]`).c
 
 test('real local Clang builds a four-type UML canvas and interactive relationships',async t=>{
  const page=await setup(t);await page.getByRole('button',{name:'Use example'}).click();await generate(page,'Student');
- assert.equal(await page.getByRole('article').count(),4);assert.equal(await edgeCount(page,'base'),2);assert.equal(await edgeCount(page,'field'),1);
- const student=page.getByRole('article',{name:'Student',exact:true});assert.match(await student.innerText(),/public Person, public Mentor/);assert.match(await student.innerText(),/−\s+course: Course/);assert.match(await student.innerText(),/\+\s+role\(\) const: std::string/);assert.match(await page.getByRole('article',{name:'Person',exact:true}).innerText(),/#\s+name: std::string/);
+ assert.equal(await page.getByRole('article').count(),3);assert.equal(await edgeCount(page,'base'),0);assert.equal(await edgeCount(page,'field'),2);
+ const student=page.getByRole('article',{name:'Student',exact:true});assert.match(await student.innerText(),/−\s+course: Course/);assert.match(await student.innerText(),/\+\s+getMarks\(\) const: int/);assert.match(await page.getByRole('article',{name:'Teacher',exact:true}).innerText(),/−\s+name: std::string/);
  await page.getByRole('region',{name:'Class relationship diagram'}).scrollIntoViewIfNeeded();await page.getByRole('button',{name:'Fit all types'}).click();await capture(page,'Cpp-Lab-v016-Class-Diagram-Desktop');
- await page.getByLabel('Show links').selectOption('base');assert.equal(await edgeCount(page,'field'),0);assert.equal(await edgeCount(page,'base'),2);
- await page.getByRole('button',{name:'Show relationship list'}).click();await page.getByText('inherits',{exact:true}).first().waitFor();
+ await page.getByLabel('Show links').selectOption('field');assert.equal(await edgeCount(page,'field'),2);assert.equal(await edgeCount(page,'base'),0);
+ await page.getByRole('button',{name:'Show relationship list'}).click();await page.getByText('has member of type',{exact:true}).first().waitFor();
  await page.getByLabel('Find a type').selectOption('Student');assert.equal(await student.evaluate(n=>n.classList.contains('selected')),true);
  await page.getByRole('button',{name:'Collapse all'}).click();assert.equal(await student.locator('.diagram-members').count(),0);
  await page.getByRole('button',{name:'Show members'}).click();assert.equal(await student.locator('.diagram-members').count(),2);
@@ -78,9 +78,9 @@ test('directory import preserves headers, resolves cross-file links and handles 
 
 test('project example works at Android width and partial diagnostics name the missing header',async t=>{
  const page=await setup(t,393,852);await page.getByRole('tab',{name:'Project files'}).click();await page.getByRole('button',{name:'Use example project'}).click();await page.getByText('5 C++ files selected',{exact:true}).waitFor();
- await capture(page,'Cpp-Lab-v017-Project-Phone-Import');await page.getByRole('button',{name:'Analyze project'}).click();await page.getByRole('article',{name:'campus::Student',exact:true}).waitFor({timeout:45000});assert.equal(await page.getByRole('article').count(),4);assert.equal(await edgeCount(page,'base'),2);assert.equal(await edgeCount(page,'field'),1);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
- await page.getByRole('button',{name:'View type map'}).click();await page.getByLabel('Find a type').selectOption('campus::Student');await capture(page,'Cpp-Lab-v017-Project-Phone-Map');
- await page.getByText('5 C++ files selected',{exact:true}).click();await page.getByRole('button',{name:'Remove include/Person.hpp'}).click();await page.getByRole('button',{name:'Analyze project'}).click();await page.getByText(/Person.hpp.*file not found/).first().waitFor({timeout:45000});await page.getByRole('article',{name:'campus::Course',exact:true}).waitFor();assert.equal(await page.getByRole('article',{name:'campus::Student',exact:true}).count(),0);
+ await capture(page,'Cpp-Lab-v017-Project-Phone-Import');await page.getByRole('button',{name:'Analyze project'}).click();await page.getByRole('article',{name:'Student',exact:true}).waitFor({timeout:45000});assert.equal(await page.getByRole('article').count(),3);assert.equal(await edgeCount(page,'base'),0);assert.equal(await edgeCount(page,'field'),2);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ await page.getByRole('button',{name:'View type map'}).click();await page.getByLabel('Find a type').selectOption('Student');await capture(page,'Cpp-Lab-v017-Project-Phone-Map');
+ await page.getByText('5 C++ files selected',{exact:true}).click();await page.getByRole('button',{name:'Remove include/Teacher.hpp'}).click();await page.getByRole('button',{name:'Analyze project'}).click();await page.getByText(/Teacher.hpp.*file not found/).first().waitFor({timeout:45000});await page.getByRole('article',{name:'Course',exact:true}).waitFor();assert.equal(await page.getByRole('article',{name:'Student',exact:true}).count(),0);
 });
 
 test('single-draft diagram also accepts more than 20 types and more than 24,000 characters',async t=>{

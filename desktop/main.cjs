@@ -5,13 +5,25 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const origin = 'cpplab://app';
 const root = path.join(__dirname, 'web');
+const maintenance=require('./windows-maintenance.cjs');
+const maintainWindows=async()=>{
+  if(process.platform!=='win32')return {remaining:false};
+  const version=require('./package.json').version;
+  await maintenance.pruneInstalledAssets(path.join(root,'assets'),path.join(__dirname,'managed-assets.json')).catch(()=>{});
+  return maintenance.pruneUpdateStages(path.join(app.getPath('userData'),'verified-updates'),version).catch(()=>({remaining:false}));
+};
 const types = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.json':'application/json', '.svg':'image/svg+xml', '.wasm':'application/wasm', '.woff2':'font/woff2', '.webp':'image/webp', '.png':'image/png', '.jpg':'image/jpeg', '.tar':'application/octet-stream', '.pch':'application/octet-stream' };
 const csp = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'";
 protocol.registerSchemesAsPrivileged([{ scheme:'cpplab', privileges:{ standard:true, secure:true, supportFetchAPI:true, corsEnabled:true, stream:true } }]);
 app.enableSandbox();
 function local(url) { try {const parsed=new URL(url);return parsed.protocol==='cpplab:'&&parsed.host==='app'&&!parsed.username&&!parsed.password;} catch{return false;} }
 function supportLink(url) { return url==='https://github.com/MrWalbeck/cpp-lab/issues'; }
-app.whenReady().then(()=>{
+if(process.platform==='win32'&&process.argv.includes('--cpplab-finish-upgrade')){
+ void app.whenReady().then(async()=>{for(let retry=0;retry<20;retry++){const {remaining}=await maintainWindows();if(!remaining)break;await new Promise(resolve=>setTimeout(resolve,1500));}app.exit(0);});
+}else if(!app.requestSingleInstanceLock()){
+ app.quit();
+}else app.whenReady().then(()=>{
+ void maintainWindows();
  protocol.handle('cpplab',async request=>{
   if(request.method!=='GET'||!local(request.url))return new Response('Not found',{status:404});
   try{
@@ -29,7 +41,7 @@ app.whenReady().then(()=>{
  ses.setPermissionCheckHandler((_wc,permission,requestingOrigin)=>permission==='clipboard-sanitized-write'&&local(requestingOrigin));
  const windowTheme={dark:{color:'#1f1d1a',symbolColor:'#faf7f2',height:36},light:{color:'#faf7f2',symbolColor:'#252019',height:36}};
  Menu.setApplicationMenu(null);
- const win=new BrowserWindow({ width:1180,height:800,minWidth:500,minHeight:600,title:'Cpp Lab',backgroundColor:'#1f1d1a',titleBarStyle:'hidden',titleBarOverlay:windowTheme.dark,webPreferences:{ preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true }});
+ const win=new BrowserWindow({ width:1180,height:800,minWidth:500,minHeight:600,title:'Cpp Lab',icon:process.platform==='win32'?path.join(__dirname,'cpp-lab.png'):undefined,backgroundColor:'#1f1d1a',titleBarStyle:'hidden',titleBarOverlay:windowTheme.dark,webPreferences:{ preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true }});
  const mainFrame=event=>event.sender===win.webContents&&event.senderFrame&&event.senderFrame===win.webContents.mainFrame&&local(event.senderFrame.url);
  if(process.platform!=='darwin')ipcMain.on('cpplab:window-theme',(event,theme)=>{
   if(!mainFrame(event)||(theme!=='dark'&&theme!=='light'))return;

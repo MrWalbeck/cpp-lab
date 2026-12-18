@@ -108,3 +108,6 @@ a:focus-visible,button:focus-visible,select:focus-visible,.lab-filter-panel summ
  .workspace .symbols button { width:44px;min-height:44px; }
  .workspace .symbols button:focus-visible { outline-offset:-2px; }
 }
+
+.native-console-status{padding:0 14px;margin:0;color:var(--muted);font-size:11px}.native-console-status:empty{display:none}.workspace.native-console-run:not(.focus-mode,.keyboard-mode) .editor-layout{grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){:root[data-desktop-shell] .workspace.native-console-run:not(.focus-mode,.keyboard-mode) .editor-layout{grid-template-columns:clamp(172px,16vw,214px) minmax(0,1fr)}}

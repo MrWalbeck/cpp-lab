@@ -1,4 +1,3 @@
-import {codingChallenges} from './labs/challenges';
 import {lectureTasks} from './labs/lectureTasks';
 import {sharedClassCourse} from './labs/sharedClass';
 import {lifetimeCourse} from './labs/lifetime';
@@ -32,7 +31,7 @@ const definitions:Record<string,string>={
  'construction-count':'class Registration {\nprivate:\n    static int total;\npublic:\n    Registration() { total++; }\n    static int count() { return total; }\n};\n\nint Registration::total = 0;'
 };
 for(const lab of labs) if(definitions[lab.id]) lab.solution=lab.solution.replace('int main()',`${definitions[lab.id]}\n\nint main()`);
-labs.push(...moreLabs,...fundamentals,...loopsCourse,...memoryTopics,...recordsCourse,...objectsCourse,...lifetimeCourse,...sharedClassCourse,...lectureTasks,...codingChallenges);
+labs.push(...moreLabs,...fundamentals,...loopsCourse,...memoryTopics,...recordsCourse,...objectsCourse,...lifetimeCourse,...sharedClassCourse,...lectureTasks);
 
 // Difficulty reflects the work required, rather than which original sheet contained it.
 const courseDifficulty:Partial<Record<string,Lab['level']>>={

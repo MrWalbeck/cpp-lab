@@ -26,28 +26,29 @@ if args.version is not None and args.version != version:
     parser.error(f'Staged app version {version} does not match --version {args.version}.')
 workspace = cache / 'nsis-build'
 workspace.mkdir(parents=True, exist_ok=True)
-# Draw the wizard art from the app palette rather than copying another app's assets.
-paper, ink, accent, pale = '#25221f', '#faf7f2', '#ee9566', '#f4eae0'
-product = ImageFont.truetype('DejaVuSans-Bold.ttf', 21)
-mono = ImageFont.truetype('DejaVuSansMono.ttf', 12)
-hero = ImageFont.truetype('DejaVuSansMono-Bold.ttf', 23)
+# Product artwork on the standard accessible Windows wizard controls.
+paper, ink, accent, pale = '#241e1a', '#fff1df', '#ff9d68', '#f7efe6'
+serif = ImageFont.truetype('LiberationSerif-Bold.ttf', 36)
+mono = ImageFont.truetype('DejaVuSansMono.ttf', 10)
+mono_tiny = ImageFont.truetype('DejaVuSansMono.ttf', 9)
 side = Image.new('RGB', (164, 314), paper)
 draw = ImageDraw.Draw(side)
-draw.rectangle((20, 24, 22, 67), fill=accent)
-draw.text((32, 24), 'Cpp Lab', font=product, fill=ink)
-draw.text((33, 52), 'WINDOWS SETUP', font=mono, fill=accent)
-draw.text((21, 237), '{ C++ }', font=hero, fill=accent)
-draw.text((22, 281), f'{version} PREVIEW', font=mono, fill='#d8c9bc')
+brand = Image.open(root / 'desktop/installer/icons/icon.png').convert('RGBA').resize((44,44), Image.Resampling.LANCZOS)
+side.paste(brand, (20, 30), brand)
+draw.text((22, 102), 'Cpp Lab', font=serif, fill=ink)
+draw.rectangle((23, 163, 61, 166), fill=accent)
+draw.text((23, 180), 'OFFLINE C++', font=mono, fill='#e3cec0')
+draw.text((23, 197), 'EDITOR & DIAGRAMS', font=mono_tiny, fill='#c6ae9f')
+draw.text((23, 278), f'WINDOWS  /  {version}', font=mono_tiny, fill='#e3cec0')
 side.save(workspace / 'sidebar.bmp')
 header = Image.new('RGB', (150, 57), pale)
+window_brand = Image.open(root / 'desktop/installer/icons/icon.png').convert('RGBA').resize((44,44),Image.Resampling.LANCZOS)
+header.paste(window_brand,(100,6),window_brand)
 draw = ImageDraw.Draw(header)
-draw.text((14, 14), '{ C++ }', font=hero, fill='#743c22')
+draw.text((11,23), 'CPP LAB',font=mono,fill='#664233')
+draw.rectangle((11,38,36,40),fill='#b65027')
 header.save(workspace / 'header.bmp')
-icon = Image.new('RGBA', (256, 256))
-draw = ImageDraw.Draw(icon)
-draw.rounded_rectangle((4, 4, 251, 251), 52, fill=paper)
-draw.text((128, 128), 'C++', font=ImageFont.truetype('DejaVuSansMono-Bold.ttf', 92), anchor='mm', fill=accent)
-icon.save(workspace / 'cpp-lab.ico', sizes=[(16, 16),(32, 32),(48, 48),(128, 128),(256, 256)])
+shutil.copy2(root / 'desktop/installer/icons/icon.ico', workspace / 'cpp-lab.ico')
 # The uninstaller removes only the exact payload. User-created files and app data are left alone.
 entries = []
 for file in sorted(app.rglob('*'), key=lambda f: (-len(f.parts), str(f))):

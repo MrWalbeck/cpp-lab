@@ -1,0 +1,15 @@
+import {after,before,test} from 'node:test';import assert from 'node:assert/strict';import {spawn} from 'node:child_process';import {chromium} from 'playwright';
+const url='http://127.0.0.1:4184';let server,browser;
+before(async()=>{server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4184','--strictPort'],{stdio:'ignore'});for(let n=0;n<80;n++){if(await fetch(url).then(x=>x.ok).catch(()=>false))break;await new Promise(r=>setTimeout(r,125));}browser=await chromium.launch({executablePath:process.env.CHROME_PATH,args:['--no-sandbox']});});
+after(async()=>{await browser?.close();server?.kill();});
+
+test('F11 runs native code without opening the in-app terminal, then fallback still uses the in-app terminal',async t=>{
+ const page=await browser.newPage({viewport:{width:1200,height:800}});t.after(()=>page.close());
+ await page.addInitScript(()=>{localStorage.setItem('cpp-lab:update-automatic','off');let finish;window.nativeEnabled=true;window.nativeLaunches=0;window.cppLabNative={prepare:async()=>({enabled:window.nativeEnabled,available:true,chosen:true}),run:()=>{window.nativeLaunches++;return new Promise(res=>{finish=res;});},stop:()=>{},onRunning:()=>()=>{}};window.completeNative=()=>finish({status:'finished',engine:'windows-console',output:'',diagnostics:''});});
+ await page.goto(url);await page.getByLabel('What should we call you?').fill('Demo Learner');await page.getByRole('button',{name:'Enter your lab'}).click();await page.goto(url+'/#/editor');const source=page.getByRole('textbox',{name:'C++ source code'});await source.click();await source.press('Control+a');await page.keyboard.insertText('#include <iostream>\nint main(){std::cout << "F11 succeeded";}');await source.press('F11');
+ await page.getByText('Running in Windows console…',{exact:true}).waitFor();assert.equal(await page.locator('.editor-side .program-terminal').count(),0);await page.waitForFunction(()=>window.nativeLaunches===1);await source.press('F11');assert.equal(await page.evaluate(()=>window.nativeLaunches),1);
+ await page.evaluate(()=>window.completeNative());await page.getByText('Windows console run complete.',{exact:true}).waitFor();assert.equal(await page.locator('.editor-side .program-terminal').count(),0);
+ await page.evaluate(()=>{window.nativeEnabled=false;});await source.press('F11');await page.getByText('F11 succeeded',{exact:true}).waitFor({timeout:45000});assert.equal(await page.locator('.editor-side .program-terminal').isVisible(),true);
+});
+
+test('About reports the app version without Preview',async t=>{const page=await browser.newPage();t.after(()=>page.close());await page.addInitScript(()=>localStorage.setItem('cpp-lab:update-automatic','off'));await page.goto(url);await page.getByLabel('What should we call you?').fill('Demo Learner');await page.getByRole('button',{name:'Enter your lab'}).click();await page.goto(url+'/#/about');await page.getByRole('heading',{name:'About',exact:true}).waitFor();assert.match(await page.locator('.about-hero').innerText(),/v0\.1\.8/i);assert.doesNotMatch(await page.locator('.about-hero').innerText(),/preview/i);});

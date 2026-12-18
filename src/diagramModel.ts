@@ -15,5 +15,5 @@ export function generateDiagramCode(classes:DiagramClass[]):string{
  const bodies=order.map(c=>{const members=c.members.map(m=>{const ctor=m.name===c.name||m.name==='~'+c.name;if((!identifier(m.name)&&!ctor)||(!ctor&&!type.test(m.type))||m.params.some(p=>!identifier(p.name)||!type.test(p.type)))throw new Error(`Check the member names and types in class ${c.name}.`);if(m.kind==='field'&&(ctor||m.type==='void'))throw new Error(`Field ${m.name} needs a non-void type and its own name.`);return m;});
  const base=c.bases.length?' : '+c.bases.map(b=>`${b.virtual?'virtual ':''}${b.access} ${b.name}`).join(', '):'';
  return `${c.kind} ${c.name}${base} {\n${(['private','protected','public'] as Access[]).map(access=>{const group=members.filter(m=>m.access===access);return group.length?`${access}:\n`+group.map(m=>m.kind==='field'?`    ${m.static?'static ':''}${m.type} ${m.name};`:`    ${m.static?'static ':''}${m.type?m.type+' ':''}${m.name}(${m.params.map(p=>`${p.type} ${p.name}`).join(', ')})${m.constant?' const':''};`).join('\n')+'\n':'';}).join('')}};`;});
- return '#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n\n'+bodies.join('\n\n')+'\n\nint main() {\n    return 0;\n}\n';
+ return '#include <iostream>\n#include <string>\nusing namespace std;\n\n'+bodies.join('\n\n')+'\n\nint main() {\n    return 0;\n}\n';
 }

@@ -9,36 +9,33 @@ import './diagram.css';
 
 const example=`#include <string>
 
-class Person {
-public:
-    virtual std::string role() const = 0;
-protected:
-    std::string name;
-};
-
-struct Mentor {
-    void review();
-};
-
 struct Course {
     int code;
     std::string title;
 };
 
-class Student : public Person, public Mentor {
+class Teacher {
+private:
+    std::string name;
 public:
-    std::string role() const override;
-    void setMarks(int value);
+    std::string getName() const { return name; }
+};
+
+class Student {
 private:
     int marks = 0;
     Course course;
+    Teacher teacher;
+public:
+    void setMarks(int value) { marks = value; }
+    int getMarks() const { return marks; }
 };`;
 const projectExample:DiagramFile[]=[
- {path:'include/Person.hpp',source:'#pragma once\n#include <string>\nnamespace campus {\nstruct Person { virtual std::string role() const = 0; };\nstruct Mentor { void review(); };\n}'},
- {path:'include/Course.hpp',source:'#pragma once\n#include <string>\nnamespace campus { struct Course { int code; std::string title; }; }'},
- {path:'include/Student.hpp',source:'#pragma once\n#include "Person.hpp"\n#include "Course.hpp"\nnamespace campus { class Student : public Person, public Mentor { public: std::string role() const override; private: Course current; }; }'},
- {path:'src/Student.cpp',source:'#include "Student.hpp"\nstd::string campus::Student::role() const { return "Student"; }'},
- {path:'src/main.cpp',source:'#include "Student.hpp"\nint main() { campus::Student student; }'},
+ {path:'include/Teacher.hpp',source:'#pragma once\n#include <string>\nclass Teacher { private: std::string name; public: std::string getName() const; };'},
+ {path:'include/Course.hpp',source:'#pragma once\n#include <string>\nstruct Course { int code; std::string title; };'},
+ {path:'include/Student.hpp',source:'#pragma once\n#include "Teacher.hpp"\n#include "Course.hpp"\nclass Student { private: Course current; Teacher teacher; int marks = 0; public: void setMarks(int value); };'},
+ {path:'src/Student.cpp',source:'#include "Student.hpp"\nvoid Student::setMarks(int value) { marks = value; }'},
+ {path:'src/main.cpp',source:'#include "Student.hpp"\nint main() { Student student; student.setMarks(80); }'},
 ];
 const makeClass=(n:number):DiagramClass=>({name:`Class${n}`,kind:'class',members:[],bases:[]});
 const accesses:Access[]=['public','protected','private'];

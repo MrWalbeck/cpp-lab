@@ -1,8 +1,9 @@
 'use strict';
 const {createHash,createPublicKey,verify,timingSafeEqual}=require('node:crypto');
-const {mkdir,mkdtemp,open,rename,rm,stat}=require('node:fs/promises');
+const {mkdir,mkdtemp,open,rename,rm,stat,writeFile}=require('node:fs/promises');
 const {createReadStream}=require('node:fs');
 const path=require('node:path');
+const {pruneUpdateStages}=require('./windows-maintenance.cjs');
 const repoPattern=/^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9_.-]{1,100}$/;
 const versionPattern=/^(0|[1-9]\d{0,4})\.(0|[1-9]\d{0,4})\.(0|[1-9]\d{0,4})$/;
 const digestPattern=/^[a-f0-9]{64}$/;
@@ -73,12 +74,13 @@ function createUpdateRuntime(settings,{fetchImpl=globalThis.fetch,workRoot}={}){
   const c=candidate,meta=c?.manifest.windows;
   if(!c?.windowsUrl||!meta||!newer(c.manifest.appVersion,installedVersion))throw Error('No newer signed Windows Setup is available.');
   if(prepared){const old=prepared;prepared=undefined;await rm(old.d,{recursive:true,force:true}).catch(()=>{});}
+  if((await pruneUpdateStages(workRoot,installedVersion,{forDownload:true})).remaining)throw Error('Close the other Windows Setup window before downloading again.');
   await mkdir(workRoot,{recursive:true,mode:0o700});const d=await mkdtemp(path.join(workRoot,'setup-'));
   const partial=path.join(d,'setup.part'),file=path.join(d,'Cpp-Lab-Setup.exe');
   try{
    const res=await response(c.windowsUrl,meta.bytes,1800000,'asset');const h=createHash('sha256'),reader=res.body.getReader();let n=0,f;
    try{f=await open(partial,'wx',0o600);while(true){const item=await reader.read();if(item.done)break;n+=item.value.byteLength;if(n>meta.bytes)throw Error('The installer is larger than expected.');h.update(item.value);await f.writeFile(item.value);}if(n!==meta.bytes||!verifyBytes(h.digest(),meta.sha256))throw Error('The installer did not match the signed release.');await f.sync();}finally{await reader.cancel().catch(()=>{});if(f)await f.close();}
-   await rename(partial,file);prepared={d,file,meta,c};return {version:c.manifest.appVersion};
+   await rename(partial,file);await writeFile(path.join(d,'release-version.json'),JSON.stringify({version:c.manifest.appVersion}),{flag:'wx',mode:0o600});prepared={d,file,meta,c};return {version:c.manifest.appVersion};
   }catch(err){await rm(d,{recursive:true,force:true}).catch(()=>{});throw err;}
  }
  async function launch(ask,run){
